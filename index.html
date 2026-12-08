@@ -1,0 +1,2012 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Pembelajaran Informatika Kelas 9</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="dot-grid border-b border-sky-100 bg-sky-50 no-print">
+      <div class="w-full max-w-6xl mx-auto px-5 py-7">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-5">
+          <div class="flex-1">
+            <div class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-emerald-700 shadow-sm">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              <span>Bab Interaktif • Informatika Kelas 9</span>
+            </div>
+            <h1 class="mt-3 font-extrabold text-3xl text-slate-900 tracking-tight">Media Pembelajaran Informatika Kelas 9</h1>
+            <p class="mt-2 text-slate-600 max-w-3xl leading-relaxed">Belajar data, algoritma, literasi digital, dan keamanan digital melalui kegiatan interaktif.</p>
+          </div>
+          
+          <aside class="card rounded-3xl border border-sky-100 bg-white p-5 shadow-lg min-w-[260px]">
+            <p class="text-sm font-bold text-slate-500">Absen & Profil Siswa</p>
+            <div class="flex items-center justify-between mt-1">
+              <p id="student-identity-display" class="text-lg font-extrabold text-sky-900">Belum Absen</p>
+              <button id="btn-edit-student" class="text-xs bg-sky-100 text-sky-700 px-2.5 py-1 rounded-lg font-bold hover:bg-sky-200">Absen / Ubah</button>
+            </div>
+            <div class="mt-3">
+              <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                <span>Progress Belajar</span>
+                <span id="progress-text">0%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div id="progress-fill" class="progress-bar-fill"></div>
+              </div>
+            </div>
+            <div id="badge-container" class="hidden mt-3 pt-2 border-t text-xs font-bold text-emerald-600 flex items-center gap-1">
+              <i data-lucide="award" class="w-4 h-4"></i> <span>Lencana Pembelajar Tuntas Unlocked!</span>
+            </div>
+          </aside>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-3">
+            <button id="student-mode-button" type="button" class="role-button active-student rounded-xl border px-5 py-3 font-bold bg-sky-700 text-white">
+              <i data-lucide="book-open" class="mr-2 inline w-4 h-4"></i>Mode Siswa
+            </button>
+            <button id="teacher-mode-button" type="button" class="role-button rounded-xl border border-violet-200 bg-white px-5 py-3 font-bold text-violet-800">
+              <i data-lucide="presentation" class="mr-2 inline w-4 h-4"></i>Mode Guru
+            </button>
+          </div>
+          <button id="btn-akun" type="button" class="rounded-xl border border-teal-300 bg-white px-4 py-3 font-bold text-teal-800 hover:bg-teal-50">👤 Akun Saya</button>
+          <button id="btn-print-summary" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-3 font-bold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="printer" class="mr-2 inline w-4 h-4"></i>Cetak Rangkuman
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="w-full max-w-6xl mx-auto px-5 py-7">
+      <!-- MODE SISWA -->
+      <section id="student-mode" class="mode-panel active">
+        <section id="peta-belajar" class="pb-box no-print"><div class="pb-head"><div><b id="pb-hello">Peta Belajar</b><small>Capai nilai ≥ 70 di Bab 1, 2, 3 dan tunggu konfirmasi guru untuk membuka Profil.</small></div><div class="pb-ring" id="pb-ring">0%</div></div><div class="pb-nodes" id="pb-nodes"></div></section>
+        <!-- Search Bar -->
+        <div class="mb-5 flex items-center rounded-2xl border border-sky-200 bg-white px-4 py-2.5 shadow-sm no-print">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 mr-2"></i>
+          <input id="search-input" type="text" placeholder="Cari materi atau topik (misal: diagram, hoaks, password, function, flowchart, scratch)..." class="w-full bg-transparent text-sm outline-none">
+        </div>
+
+        <div class="notice border border-sky-100 bg-sky-50 text-sky-900 no-print">
+          <div class="flex gap-3">
+            <i data-lucide="info" class="mt-0.5 w-5 h-5 shrink-0"></i>
+            <p>Pilih bab materi, kirim tugas praktik, atau kerjakan Latihan Soal (TKA) berpenjagaan kamera depan.</p>
+          </div>
+        </div>
+
+        <!-- Navigasi Utama Siswa -->
+        <nav aria-label="Navigasi Bab" class="mt-5 flex flex-wrap gap-2 no-print">
+          <button type="button" class="module-button active rounded-xl px-4 py-2.5 text-sm font-bold" data-module="module1">Bab 1: Penyajian Data</button>
+          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold" data-module="module2">Bab 2: Algoritma Lanjutan</button>
+          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold" data-module="module3">Bab 3: Literasi Digital</button>
+          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold" data-module="module4">Bab 4: Keamanan Digital</button>
+          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold border-teal-300 text-teal-800" data-module="module-tugas">
+            <i data-lucide="file-up" class="w-4 h-4 inline mr-1"></i>Tugas Praktik
+          </button>
+          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold border-amber-300 text-amber-800" data-module="module-simulasi">
+            <i data-lucide="shield-check" class="w-4 h-4 inline mr-1"></i>Latihan Soal (TKA)
+          </button>
+        </nav>
+
+        <!-- BAB 1 -->
+        <section id="module1" class="module-view active mt-6 search-target">
+          <article class="card student-card">
+            <p class="text-sm font-bold uppercase tracking-widest text-emerald-700">Bab 1 • Informatika Kelas 9</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-slate-900">Penyajian Data Mentah Menjadi Tabel dan Diagram</h2>
+            <p class="mt-3 text-slate-600 leading-relaxed">Pelajari cara mengolah data mentah menggunakan rumus otomatis serta menyajikannya ke dalam diagram interaktif.</p>
+          </article>
+<figure class="video-box no-print">
+  <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>Bab 1 • Penyajian Data</strong><small>Pengantar menyajikan data mentah menjadi tabel dan diagram.</small></figcaption>
+  <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab1-penyajian-data.mp4" type="video/mp4"></video>
+  <div class="video-missing" hidden>⚠️ Video belum ditemukan. Simpan file di <code>assets/videos/bab1-penyajian-data.mp4</code></div>
+</figure>
+
+          <nav class="mt-5 flex flex-wrap gap-2 no-print" aria-label="Subbab Bab 1">
+            <button type="button" class="subchapter-button active rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-konsep">A. Konsep Dasar</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-excel">B. Tabel & Rumus Olah Data</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-sheets">C. Visualisasi 3 Diagram</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-latihan">D. Latihan Soal</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-refleksi">E. Refleksi Pembelajaran</button>
+          </nav>
+
+          <!-- Subbab A Bab 1 -->
+          <section id="m1-konsep" class="subchapter-view active mt-5">
+            <div class="grid lg:grid-cols-[1.2fr_.8fr] gap-6">
+              <article class="card">
+                <h3 class="text-xl font-extrabold">A. Konsep Dasar Penyajian Data</h3>
+                <p class="mt-3 leading-relaxed">Data mentah adalah kumpulan fakta yang belum ditata. Agar informasi lebih mudah dipahami, data dapat dikelompokkan dalam tabel dan divisualisasikan dalam diagram.</p>
+                <div class="mt-4 space-y-3">
+                  <div class="rounded-2xl border border-sky-100">
+                    <button type="button" class="accordion-trigger p-4 font-bold" data-accordion="m1-data-mentah">
+                      Apa itu data mentah?<i data-lucide="chevron-down" class="w-5 h-5"></i>
+                    </button>
+                    <div id="m1-data-mentah" class="accordion-panel px-4 pb-4">
+                      Contoh data mentah: 28, 31, 25, 31, 29. Angka tersebut belum menjelaskan siapa, apa yang diukur, dan bagaimana perbandingannya.
+                    </div>
+                  </div>
+                  <div class="rounded-2xl border border-emerald-100">
+                    <button type="button" class="accordion-trigger p-4 font-bold" data-accordion="m1-tabel">
+                      Mengapa menggunakan tabel?<i data-lucide="chevron-down" class="w-5 h-5"></i>
+                    </button>
+                    <div id="m1-tabel" class="accordion-panel px-4 pb-4">
+                      Tabel menyusun data dalam baris dan kolom sehingga kategori, jumlah, dan satuan dapat dibandingkan dengan jelas.
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <aside class="card bg-violet-50 border-violet-100">
+                <i data-lucide="lightbulb" class="w-7 h-7 text-violet-700"></i>
+                <h3 class="mt-3 text-xl font-extrabold">Contoh Data Kelas</h3>
+                <table class="mt-4 w-full text-left text-sm">
+                  <thead>
+                    <tr class="border-b border-violet-200">
+                      <th class="pb-2">Kelas</th>
+                      <th class="pb-2">Jumlah siswa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="py-2">9.1</td><td>32</td></tr>
+                    <tr><td class="py-2">9.2</td><td>30</td></tr>
+                    <tr><td class="py-2">9.3</td><td>34</td></tr>
+                  </tbody>
+                </table>
+              </aside>
+            </div>
+          </section>
+
+          <!-- Subbab B Bab 1 -->
+          <section id="m1-excel" class="subchapter-view mt-5">
+            <article class="card">
+              <div class="flex items-center gap-3 border-b pb-3 mb-4">
+                <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-800">
+                  <i data-lucide="table" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-slate-900">B. Pembuatan Tabel & Panduan Rumus (Excel & Google Sheets)</h3>
+                  <p class="text-sm text-slate-500">Panduan langkah demi langkah membuat tabel dan mengolah angka secara otomatis.</p>
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <h4 class="font-extrabold text-lg text-slate-800 mb-2">1. Langkah-Langkah Pembuatan Tabel</h4>
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <p class="font-bold text-emerald-800 flex items-center gap-2 mb-2">
+                      <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Pada Microsoft Excel:
+                    </p>
+                    <ol class="list-decimal list-inside space-y-1 text-sm text-slate-700">
+                      <li>Ketikkan nama kolom pada Baris 1 (Nama, Tugas, Ujian, dst).</li>
+                      <li>Isi data siswa pada baris-baris berikutnya.</li>
+                      <li>Sorot/blok seluruh rentang sel data (<code class="bg-slate-200 px-1 rounded">A1:F4</code>).</li>
+                      <li>Klik Menu <strong>Insert</strong> &gt; pilih <strong>Table</strong> (atau tekan <code class="bg-slate-200 px-1 rounded">Ctrl + T</code>).</li>
+                      <li>Centang <em>"My table has headers"</em> lalu klik <strong>OK</strong>.</li>
+                    </ol>
+                  </div>
+
+                  <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <p class="font-bold text-teal-800 flex items-center gap-2 mb-2">
+                      <i data-lucide="sheet" class="w-4 h-4"></i> Pada Google Sheets:
+                    </p>
+                    <ol class="list-decimal list-inside space-y-1 text-sm text-slate-700">
+                      <li>Buka Google Sheets dan isikan data pada lembar kerja.</li>
+                      <li>Blok seluruh data tabel (<code class="bg-slate-200 px-1 rounded">A1:F4</code>).</li>
+                      <li>Klik menu <strong>Format</strong> &gt; pilih <strong>Alternating Colors (Warna berganti-ganti)</strong>.</li>
+                      <li>Pilih tema warna tabel lalu klik <strong>Selesai</strong>.</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <h4 class="font-extrabold text-lg text-slate-800 mb-2">2. Contoh Visual Tampilan Lembar Kerja (Spreadsheet)</h4>
+                <div class="overflow-x-auto border rounded-xl shadow-sm bg-white p-2">
+                  <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-800 text-white font-bold">
+                        <th class="p-2.5 border border-slate-700">A (Nama)</th>
+                        <th class="p-2.5 border border-slate-700">B (Tugas)</th>
+                        <th class="p-2.5 border border-slate-700">C (Ujian)</th>
+                        <th class="p-2.5 border border-slate-700">D (Rata-Rata)</th>
+                        <th class="p-2.5 border border-slate-700">E (Kelulusan)</th>
+                        <th class="p-2.5 border border-slate-700">F (Predikat)</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                      <tr>
+                        <td class="p-2.5 font-semibold">Andi</td>
+                        <td class="p-2.5">85</td>
+                        <td class="p-2.5">90</td>
+                        <td class="p-2.5 bg-sky-50 font-mono text-sky-800">87.5</td>
+                        <td class="p-2.5 text-emerald-700 font-bold">Lulus</td>
+                        <td class="p-2.5 text-indigo-700 font-bold">Istimewa</td>
+                      </tr>
+                      <tr>
+                        <td class="p-2.5 font-semibold">Budi</td>
+                        <td class="p-2.5">70</td>
+                        <td class="p-2.5">65</td>
+                        <td class="p-2.5 bg-sky-50 font-mono text-sky-800">67.5</td>
+                        <td class="p-2.5 text-rose-600 font-bold">Remidial</td>
+                        <td class="p-2.5 text-slate-600">Reguler</td>
+                      </tr>
+                      <tr>
+                        <td class="p-2.5 font-semibold">Citra</td>
+                        <td class="p-2.5">95</td>
+                        <td class="p-2.5">92</td>
+                        <td class="p-2.5 bg-sky-50 font-mono text-sky-800">93.5</td>
+                        <td class="p-2.5 text-emerald-700 font-bold">Lulus</td>
+                        <td class="p-2.5 text-indigo-700 font-bold">Istimewa</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="font-extrabold text-lg text-slate-800 mb-3">3. Panduan Rumus & Formula Dasar</h4>
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div class="p-4 rounded-xl border border-sky-100 bg-sky-50/50">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-sky-900">SUM (Penjumlahan)</span>
+                      <span class="text-xs bg-sky-200 text-sky-800 px-2 py-0.5 rounded font-mono font-bold">=SUM(...)</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Menjumlahkan seluruh nilai pada rentang sel tertentu.</p>
+                    <pre class="code-note bg-slate-900 text-emerald-400 p-2 rounded-lg mt-2 text-xs">=SUM(B2:C2)</pre>
+                  </div>
+
+                  <div class="p-4 rounded-xl border border-sky-100 bg-sky-50/50">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-sky-900">AVERAGE (Rata-rata)</span>
+                      <span class="text-xs bg-sky-200 text-sky-800 px-2 py-0.5 rounded font-mono font-bold">=AVERAGE(...)</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Menghitung nilai rata-rata dari rentang angka.</p>
+                    <pre class="code-note bg-slate-900 text-emerald-400 p-2 rounded-lg mt-2 text-xs">=AVERAGE(B2:C2)</pre>
+                  </div>
+
+                  <div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50/50">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-emerald-900">MAX (Nilai Tertinggi)</span>
+                      <span class="text-xs bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded font-mono font-bold">=MAX(...)</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Mencari nilai tertinggi dari rentang sel.</p>
+                    <pre class="code-note bg-slate-900 text-emerald-400 p-2 rounded-lg mt-2 text-xs">=MAX(D2:D4)</pre>
+                  </div>
+
+                  <div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50/50">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-emerald-900">MIN (Nilai Terendah)</span>
+                      <span class="text-xs bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded font-mono font-bold">=MIN(...)</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Mencari nilai terendah dari rentang sel.</p>
+                    <pre class="code-note bg-slate-900 text-emerald-400 p-2 rounded-lg mt-2 text-xs">=MIN(D2:D4)</pre>
+                  </div>
+
+                  <div class="p-4 rounded-xl border border-violet-100 bg-violet-50/50 md:col-span-2">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-violet-900">IF (Logika Tunggal)</span>
+                      <span class="text-xs bg-violet-200 text-violet-800 px-2 py-0.5 rounded font-mono font-bold">=IF(kondisi; benar; salah)</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Menentukan hasil berdasarkan satu kondisi logika.</p>
+                    <pre class="code-note bg-slate-900 text-amber-300 p-2 rounded-lg mt-2 text-xs">=IF(D2>=75; "Lulus"; "Remidial")</pre>
+                  </div>
+
+                  <div class="p-4 rounded-xl border border-amber-100 bg-amber-50/50">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-amber-900">IF AND (Semua Syarat Wajib Terpenuhi)</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Lulus HANYA JIKA Tugas & Ujian keduanya &gt;= 75.</p>
+                    <pre class="code-note bg-slate-900 text-amber-300 p-2 rounded-lg mt-2 text-xs">=IF(AND(B2>=75; C2>=75); "Lulus"; "Remidial")</pre>
+                  </div>
+
+                  <div class="p-4 rounded-xl border border-amber-100 bg-amber-50/50">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-amber-900">IF OR (Minimal Salah Satu Terpenuhi)</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Istimewa JIKA Tugas ATAU Ujian mencapai angka &gt;= 90.</p>
+                    <pre class="code-note bg-slate-900 text-amber-300 p-2 rounded-lg mt-2 text-xs">=IF(OR(B2>=90; C2>=90); "Istimewa"; "Reguler")</pre>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Subbab C Bab 1 -->
+          <section id="m1-sheets" class="subchapter-view mt-5">
+            <article class="card">
+              <div class="flex items-center gap-3 border-b pb-3 mb-4">
+                <div class="p-2.5 rounded-xl bg-violet-100 text-violet-800">
+                  <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-slate-900">C. Menyajikan Data dalam 3 Bentuk Diagram</h3>
+                  <p class="text-sm text-slate-500">Panduan membuat dan memahami Diagram Batang, Garis, dan Lingkaran.</p>
+                </div>
+              </div>
+
+              <div class="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <h4 class="font-extrabold text-slate-800 text-sm uppercase tracking-wide mb-2">Langkah Membuat Diagram (Excel / Google Sheets):</h4>
+                <ol class="list-decimal list-inside space-y-1 text-sm text-slate-700">
+                  <li>Blok data tabel yang ingin divisualisasikan (termasuk baris nama/kategori).</li>
+                  <li>Klik menu <strong>Insert (Sisipkan)</strong> &gt; pilih <strong>Chart / Diagram</strong>.</li>
+                  <li>Pada panel setelan diagram, pilih <strong>Chart Type (Jenis Diagram)</strong>: Batang, Garis, atau Lingkaran.</li>
+                  <li>Ubah judul diagram dan sesuaikan warna agar menarik.</li>
+                </ol>
+              </div>
+
+              <div class="space-y-6">
+                <!-- Diagram Batang -->
+                <div class="p-5 border rounded-2xl bg-white shadow-sm">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-extrabold text-lg text-sky-900 flex items-center gap-2">
+                      <i data-lucide="bar-chart-2" class="w-5 h-5 text-sky-600"></i> 1. Diagram Batang (Bar / Column Chart)
+                    </h4>
+                    <span class="text-xs bg-sky-100 text-sky-800 font-bold px-2.5 py-1 rounded-full">Fungsi: Membandingkan Kategori</span>
+                  </div>
+                  <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                    Digunakan untuk membandingkan jumlah atau nilai antar individu/kategori secara langsung.
+                  </p>
+                  
+                  <div class="bg-slate-900 rounded-xl p-4 text-white">
+                    <p class="text-xs font-mono text-slate-400 mb-2 border-b border-slate-800 pb-1">Gambar 1: Perbandingan Rata-Rata Nilai Siswa</p>
+                    <svg viewBox="0 0 400 180" class="w-full h-44">
+                      <line x1="40" y1="20" x2="380" y2="20" stroke="#334155" stroke-dasharray="4" />
+                      <line x1="40" y1="60" x2="380" y2="60" stroke="#334155" stroke-dasharray="4" />
+                      <line x1="40" y1="100" x2="380" y2="100" stroke="#334155" stroke-dasharray="4" />
+                      <line x1="40" y1="140" x2="380" y2="140" stroke="#94a3b8" stroke-width="2" />
+                      
+                      <text x="30" y="25" fill="#94a3b8" font-size="10" text-anchor="end">100</text>
+                      <text x="30" y="65" fill="#94a3b8" font-size="10" text-anchor="end">75</text>
+                      <text x="30" y="105" fill="#94a3b8" font-size="10" text-anchor="end">50</text>
+                      <text x="30" y="145" fill="#94a3b8" font-size="10" text-anchor="end">0</text>
+
+                      <rect x="70" y="40" width="45" height="100" rx="4" fill="#38bdf8" />
+                      <text x="92.5" y="32" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">87.5</text>
+                      <text x="92.5" y="158" fill="#cbd5e1" font-size="11" text-anchor="middle">Andi</text>
+
+                      <rect x="175" y="72" width="45" height="68" rx="4" fill="#fb7185" />
+                      <text x="197.5" y="64" fill="#fb7185" font-size="11" font-weight="bold" text-anchor="middle">67.5</text>
+                      <text x="197.5" y="158" fill="#cbd5e1" font-size="11" text-anchor="middle">Budi</text>
+
+                      <rect x="280" y="30" width="45" height="110" rx="4" fill="#34d399" />
+                      <text x="302.5" y="22" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">93.5</text>
+                      <text x="302.5" y="158" fill="#cbd5e1" font-size="11" text-anchor="middle">Citra</text>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Diagram Garis -->
+                <div class="p-5 border rounded-2xl bg-white shadow-sm">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-extrabold text-lg text-emerald-900 flex items-center gap-2">
+                      <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i> 2. Diagram Garis (Line Chart)
+                    </h4>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full">Fungsi: Menunjukkan Tren</span>
+                  </div>
+                  <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                    Cocok untuk melihat tren perkembangan atau perubahan nilai berdasarkan urutan waktu (misalnya nilai Try Out 1 hingga Try Out 3).
+                  </p>
+
+                  <div class="bg-slate-900 rounded-xl p-4 text-white">
+                    <p class="text-xs font-mono text-slate-400 mb-2 border-b border-slate-800 pb-1">Gambar 2: Tren Perkembangan Nilai Try Out</p>
+                    <svg viewBox="0 0 400 180" class="w-full h-44">
+                      <line x1="40" y1="20" x2="380" y2="20" stroke="#334155" stroke-dasharray="4" />
+                      <line x1="40" y1="60" x2="380" y2="60" stroke="#334155" stroke-dasharray="4" />
+                      <line x1="40" y1="100" x2="380" y2="100" stroke="#334155" stroke-dasharray="4" />
+                      <line x1="40" y1="140" x2="380" y2="140" stroke="#94a3b8" stroke-width="2" />
+
+                      <text x="30" y="25" fill="#94a3b8" font-size="10" text-anchor="end">100</text>
+                      <text x="30" y="65" fill="#94a3b8" font-size="10" text-anchor="end">75</text>
+                      <text x="30" y="105" fill="#94a3b8" font-size="10" text-anchor="end">50</text>
+                      
+                      <text x="80" y="158" fill="#cbd5e1" font-size="11" text-anchor="middle">Try Out 1</text>
+                      <text x="210" y="158" fill="#cbd5e1" font-size="11" text-anchor="middle">Try Out 2</text>
+                      <text x="340" y="158" fill="#cbd5e1" font-size="11" text-anchor="middle">Try Out 3</text>
+
+                      <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="80,100 210,65 340,30" />
+                      <polygon fill="rgba(56, 189, 248, 0.15)" points="80,140 80,100 210,65 340,30 340,140" />
+
+                      <circle cx="80" cy="100" r="5" fill="#38bdf8" />
+                      <text x="80" y="88" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">60</text>
+
+                      <circle cx="210" cy="65" r="5" fill="#38bdf8" />
+                      <text x="210" y="53" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">78</text>
+
+                      <circle cx="340" cy="30" r="5" fill="#38bdf8" />
+                      <text x="340" y="18" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">92</text>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Diagram Lingkaran -->
+                <div class="p-5 border rounded-2xl bg-white shadow-sm">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-extrabold text-lg text-violet-900 flex items-center gap-2">
+                      <i data-lucide="pie-chart" class="w-5 h-5 text-violet-600"></i> 3. Diagram Lingkaran (Pie Chart)
+                    </h4>
+                    <span class="text-xs bg-violet-100 text-violet-800 font-bold px-2.5 py-1 rounded-full">Fungsi: Persentase / Proporsi</span>
+                  </div>
+                  <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                    Digunakan untuk melihat proporsi persentase bagian dari keseluruhan total (100%).
+                  </p>
+
+                  <div class="bg-slate-900 rounded-xl p-4 text-white flex flex-col md:flex-row items-center justify-around gap-4">
+                    <div class="w-40 h-40">
+                      <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                        <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#fb7185" stroke-width="5" />
+                        <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#34d399" stroke-width="5" stroke-dasharray="67 33" stroke-dashoffset="0" />
+                      </svg>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                      <p class="font-mono text-xs text-slate-400 mb-2 border-b border-slate-800 pb-1">Gambar 3: Proporsi Kelulusan Siswa</p>
+                      <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>
+                        <span>Lulus (67% - 2 Siswa)</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-400 inline-block"></span>
+                        <span>Remidial (33% - 1 Siswa)</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Subbab D Bab 1: LATIHAN SOAL (30 SOAL LENGKAP) -->
+          <section id="m1-latihan" class="subchapter-view mt-5">
+            <article class="card">
+              <div class="flex items-center justify-between border-b pb-3 mb-4 flex-wrap gap-2">
+                <div>
+                  <h3 class="text-xl font-extrabold text-slate-900">D. Latihan Soal Bab 1 (30 Soal Interaktif)</h3>
+                  <p class="text-xs text-slate-500">Uji pemahaman sintaks formula, analisis tabel, penanganan error, dan visualisasi diagram.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="m1-tka-counter" class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1.5 rounded-full">Soal 1 / 30</span>
+                </div>
+              </div>
+
+              <!-- Interaktif Player 30 Soal Bab 1 -->
+              <div id="m1-tka-quiz-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <p id="m1-tka-question-text" class="font-extrabold text-base text-slate-900 leading-relaxed mb-4">
+                  Loading Latihan Soal Bab 1...
+                </p>
+
+                <div id="m1-tka-options-container" class="space-y-2 text-sm"></div>
+
+                <div id="m1-tka-feedback" class="mt-4 p-3 rounded-xl hidden text-xs font-bold leading-relaxed"></div>
+
+                <div class="mt-6 flex justify-between items-center flex-wrap gap-3 pt-3 border-t">
+                  <button id="btn-m1-tka-prev" type="button" class="border bg-white px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100">
+                    ← Soal Sebelumnya
+                  </button>
+                  <button id="btn-m1-tka-next" type="button" class="bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-emerald-800">
+                    Soal Berikutnya →
+                  </button>
+                </div>
+              </div>
+
+              <div id="m1-tka-result-card" class="mt-4 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 hidden text-center">
+                <i data-lucide="award" class="w-12 h-12 text-emerald-600 mx-auto mb-2"></i>
+                <h4 class="text-xl font-extrabold text-emerald-900">Latihan Soal Bab 1 Selesai!</h4>
+                <p id="m1-tka-score-text" class="text-3xl font-extrabold text-emerald-700 mt-2">Nilai: 0 / 100</p>
+                <button id="btn-m1-tka-restart" type="button" class="mt-4 bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-emerald-800">
+                  Ulangi Latihan Soal (30 Soal)
+                </button>
+              </div>
+            </article>
+          </section>
+
+          <!-- Subbab E Bab 1 -->
+          <section id="m1-refleksi" class="subchapter-view mt-5">
+            <article class="card">
+              <h3 class="text-xl font-extrabold">E. Refleksi Pembelajaran Bab 1</h3>
+              <div class="mt-4 space-y-2">
+                <label class="flex gap-2 items-center"><input class="progress-check" type="checkbox"> Saya sudah memahami pembuatan tabel</label>
+                <label class="flex gap-2 items-center"><input class="progress-check" type="checkbox"> Saya bisa menggunakan rumus SUM, AVERAGE, IF, dll.</label>
+                <label class="flex gap-2 items-center"><input class="progress-check" type="checkbox"> Saya bisa menyajikan data ke diagram batang, garis, dan lingkaran</label>
+              </div>
+              <label for="module1-notes" class="mt-5 block font-bold">Catatan Refleksi Siswa:</label>
+              <textarea id="module1-notes" class="mt-2 w-full rounded-xl border p-3" rows="3" placeholder="Tulis catatan atau pertanyaanmu di sini..."></textarea>
+              <button id="save-m1-btn" type="button" class="mt-4 rounded-xl bg-sky-700 px-5 py-3 font-bold text-white hover:bg-sky-800">Simpan Jawaban ke Guru</button>
+            </article>
+          </section>
+        </section>
+
+        <!-- BAB 2 -->
+        <section id="module2" class="module-view mt-6 search-target">
+          <article class="card student-card">
+            <p class="text-sm font-bold uppercase tracking-widest text-violet-700">Bab 2 • Informatika Kelas 9 (Edisi Terpadu Halaman 56–114)</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-slate-900">Algoritma Lanjutan & Fondasi Pemrograman</h2>
+            <p class="mt-3 text-slate-600 leading-relaxed">Pelajari teknik pemecahan masalah dengan modularisasi program, penggunaan library, transisi pemrograman visual ke tekstual, flowchart & pseudocode, serta eksplorasi lengkap Scratch interaktif.</p>
+          </article>
+<figure class="video-box no-print">
+  <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>Bab 2 • Algoritma Lanjutan</strong><small>Pengantar modularisasi, flowchart, dan Scratch.</small></figcaption>
+  <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab2-algoritma-lanjutan.mp4" type="video/mp4"></video>
+  <div class="video-missing" hidden>⚠️ Video belum ditemukan. Simpan file di <code>assets/videos/bab2-algoritma-lanjutan.mp4</code></div>
+</figure>
+
+          <!-- Navigasi Subbab Bab 2 -->
+          <nav class="mt-5 flex flex-wrap gap-2 no-print" aria-label="Subbab Bab 2">
+            <button type="button" class="subchapter-button active rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-modularisasi">A. Modularisasi Program</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-library">B. Konsep Library</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-transisi">C. Blok vs Tekstual</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-flowchart">D. Flowchart & Tracing</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-scratch">E. Pemrograman Scratch</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-matching">F. Game Pasang Istilah</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-refleksi">G. Refleksi Bab 2</button>
+          </nav>
+
+          <!-- Subbab A Bab 2 -->
+          <section id="m2-modularisasi" class="subchapter-view active mt-5">
+            <article class="card">
+              <span class="text-xs font-bold text-violet-700 uppercase block mb-1">TOPIK 01 • HALAMAN 56–63</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mb-3">Modularisasi Program: Function dan Procedure</h3>
+              <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                <strong>Modularisasi</strong> adalah teknik memecah program besar yang kompleks menjadi subprogram (modul) kecil agar lebih terstruktur, mudah dikembangkan, dan dapat digunakan kembali (reusable).
+              </p>
+              <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div class="bg-sky-50 border border-sky-100 p-4 rounded-xl text-sm">
+                  <strong class="text-sky-900 block mb-1 flex items-center gap-2"><i data-lucide="function-square" class="w-4 h-4"></i> 1. Function (Fungsi)</strong>
+                  <p class="text-slate-700">Modul yang <strong>mengembalikan nilai hasil (return value)</strong> setelah memproses instruksi.<br><em>Analogi:</em> Ibu bertanya berapa jumlah apel di meja, Anto menghitung lalu menjawab <strong>"7 buah"</strong>.</p>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl text-sm">
+                  <strong class="text-emerald-900 block mb-1 flex items-center gap-2"><i data-lucide="play-circle" class="w-4 h-4"></i> 2. Procedure (Prosedur)</strong>
+                  <p class="text-slate-700">Modul yang <strong>menjalankan serangkaian instruksi/aksi</strong> tanpa mengembalikan nilai balik.<br><em>Analogi:</em> Ibu meminta Anto mencuci apel lalu menaruhnya kembali di piring.</p>
+                </div>
+              </div>
+              <div class="codebox"># Contoh Implementasi dalam Bahasa Pemrograman Python
+
+def hitung_apel():
+    return 7  # Function dengan return value (mengembalikan nilai 7)
+
+def cuci_apel():
+    print("Apel telah dicuci bersih!")  # Procedure tanpa return value</div>
+            </article>
+          </section>
+
+          <!-- Subbab B Bab 2 -->
+          <section id="m2-library" class="subchapter-view mt-5">
+            <article class="card">
+              <span class="text-xs font-bold text-violet-700 uppercase block mb-1">TOPIK 02 • HALAMAN 64–75</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mb-3">Konsep dan Penggunaan Library (Pustaka Program)</h3>
+              <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                <strong>Library (Pustaka)</strong> adalah kumpulan modul program atau fungsi siap pakai yang disimpan dalam satu wadah sehingga dapat dipanggil dan digunakan berulang kali tanpa perlu menulis kodenya dari nol.
+              </p>
+              <div class="grid md:grid-cols-3 gap-3 mb-4 text-sm">
+                <div class="bg-sky-50 p-4 rounded-xl border border-sky-100">
+                  <strong class="text-sky-900 block mb-1">01. Reusability</strong>
+                  <span class="text-xs text-slate-600">Kode yang telah dibuat dapat digunakan kembali secara fleksibel di berbagai proyek.</span>
+                </div>
+                <div class="bg-violet-50 p-4 rounded-xl border border-violet-100">
+                  <strong class="text-violet-900 block mb-1">02. Abstraction</strong>
+                  <span class="text-xs text-slate-600">Menyembunyikan kerumitan detail algoritma internal sehingga pemrogram tinggal memakainya.</span>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                  <strong class="text-emerald-900 block mb-1">03. Efficiency</strong>
+                  <span class="text-xs text-slate-600">Menghemat waktu dan meningkatkan efisiensi proses pembuatan aplikasi.</span>
+                </div>
+              </div>
+              <div class="codebox">import math
+
+# Menggunakan fungsi sqrt (akar kuadrat) dari library math bawaan Python
+akar = math.sqrt(16)
+print(akar)  # Hasil Output: 4.0</div>
+            </article>
+          </section>
+
+          <!-- Subbab C Bab 2 -->
+          <section id="m2-transisi" class="subchapter-view mt-5">
+            <article class="card">
+              <span class="text-xs font-bold text-violet-700 uppercase block mb-1">TOPIK 03 • HALAMAN 76–90</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mb-3">Transisi Pemrograman Visual Blok ke Tekstual</h3>
+              <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                Pemrograman visual berbasis blok (seperti Scratch/Blockly) mengandalkan metode *drag-and-drop* untuk melatih logika berpikir tanpa terbebani kesalahan penulisan (*syntax error*). Pemrograman tekstual (seperti Bahasa C atau Python) digunakan dalam industri profesional untuk kontrol program yang dinamis.
+              </p>
+              <div class="overflow-x-auto border rounded-xl shadow-sm bg-white p-2">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-800 text-white font-bold">
+                      <th class="p-2.5 border border-slate-700">Konsep Algoritma</th>
+                      <th class="p-2.5 border border-slate-700">Visual Blok (Scratch)</th>
+                      <th class="p-2.5 border border-slate-700">Bahasa C (Tekstual)</th>
+                      <th class="p-2.5 border border-slate-700">Python (Tekstual)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 text-slate-700">
+                    <tr>
+                      <td class="p-2.5 font-bold bg-slate-50">Input / Output</td>
+                      <td class="p-2.5">Blok <code>ask [...] and wait</code> / <code>say [...]</code></td>
+                      <td class="p-2.5 font-mono">scanf() / printf()</td>
+                      <td class="p-2.5 font-mono">input() / print()</td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5 font-bold bg-slate-50">Variabel</td>
+                      <td class="p-2.5">Blok <code>set [x] to (3 + 2)</code></td>
+                      <td class="p-2.5 font-mono">int x = 3 + 2;</td>
+                      <td class="p-2.5 font-mono">x = 3 + 2</td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5 font-bold bg-slate-50">Percabangan</td>
+                      <td class="p-2.5">Blok <code>if [...] then ... else</code></td>
+                      <td class="p-2.5 font-mono">if (x &lt; y) { ... } else { ... }</td>
+                      <td class="p-2.5 font-mono">if x &lt; y: ... else: ...</td>
+                    </tr>
+                    <tr>
+                      <td class="p-2.5 font-bold bg-slate-50">Perulangan</td>
+                      <td class="p-2.5">Blok <code>repeat (3)</code> / <code>forever</code></td>
+                      <td class="p-2.5 font-mono">for(int i=0; i&lt;3; i++) { ... }</td>
+                      <td class="p-2.5 font-mono">for i in range(3): ...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- Subbab D Bab 2 -->
+          <section id="m2-flowchart" class="subchapter-view mt-5">
+            <article class="card space-y-6">
+              <div>
+                <span class="text-xs font-bold text-violet-700 uppercase block mb-1">TOPIK 04 • HALAMAN 91–114</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mb-2">Flowchart, Pseudocode, dan Simulasi Tracing</h3>
+                <p class="text-slate-700 text-sm leading-relaxed">
+                  <strong>Flowchart</strong> menggambarkan alur langkah logika program secara visual dengan simbol-simbol standar. <strong>Pseudocode</strong> adalah deskripsi algoritma menggunakan bahasa natural yang terstruktur (seperti INPUT, IF, THEN, ELSE, OUTPUT) untuk merancang program sebelum diketik menjadi kode asli.
+                </p>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-4 text-sm">
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                  <strong class="block mb-2 text-slate-800">Simbol-Simbol Utama Flowchart:</strong>
+                  <ul class="space-y-1.5 text-xs text-slate-600">
+                    <li>• <strong>Oval (Terminator):</strong> Menyatakan titik Mulai (Start) atau Selesai (Stop).</li>
+                    <li>• <strong>Jajar Genjang (Input/Output):</strong> Menyatakan pembacaan data masukan atau pencetakan keluaran.</li>
+                    <li>• <strong>Persegi Panjang (Process):</strong> Menyatakan proses perhitungan atau pengolahan data.</li>
+                    <li>• <strong>Belah Ketupat (Decision):</strong> Menyatakan keputusan/percabangan logika (Ya / Tidak).</li>
+                  </ul>
+                </div>
+                <div class="codebox"># Contoh Pseudocode Penentuan Bilangan Genap/Ganjil
+
+MULAI
+  INPUT angka
+  JIKA (angka MOD 2 = 0) MAKA
+      OUTPUT "Genap"
+  SELAIN ITU
+      OUTPUT "Ganjil"
+  SELESAI_JIKA
+SELESAI</div>
+              </div>
+
+              <!-- Interactive Flowchart Tracing Simulation -->
+              <div class="p-5 border border-sky-200 rounded-2xl bg-sky-50/50">
+                <h4 class="font-extrabold text-sky-900 text-base mb-1 flex items-center gap-2">
+                  <i data-lucide="play" class="w-5 h-5 text-sky-700"></i> Simulasi Tracing Flowchart Interaktif
+                </h4>
+                <p class="text-xs text-slate-600 mb-4">Masukkan sebuah angka untuk melihat bagaimana logika flowchart berjalan langkah demi langkah secara visual!</p>
+
+                <div class="flex flex-wrap items-end gap-3 mb-4">
+                  <div>
+                    <label for="sim-number-input" class="block text-xs font-bold text-slate-700 mb-1">Input Angka:</label>
+                    <input id="sim-number-input" type="number" value="8" class="border border-sky-300 rounded-xl px-3 py-2 text-sm w-32 font-bold bg-white">
+                  </div>
+                  <button id="btn-sim-next" type="button" class="bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-sm hover:bg-sky-800">Langkah Berikutnya →</button>
+                  <button id="btn-sim-reset" type="button" class="border border-slate-300 bg-white font-bold px-4 py-2 rounded-xl text-sm hover:bg-slate-100">Mulai Ulang</button>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <div class="flow-step" data-step="0">⬭ Start</div>
+                  <div class="flow-step" data-step="1">▱ Input Angka</div>
+                  <div class="flow-step" data-step="2">◇ MOD 2 = 0?</div>
+                  <div class="flow-step" data-step="3">▱ Output Hasil</div>
+                  <div class="flow-step" data-step="4">⬭ Stop</div>
+                </div>
+
+                <div id="sim-feedback" class="p-3 bg-white border border-sky-200 rounded-xl text-sm font-extrabold text-sky-900">
+                  Tekan "Langkah Berikutnya" untuk memulai penelusuran.
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Subbab E Bab 2: PEMROGRAMAN SCRATCH LENGKAP -->
+          <section id="m2-scratch" class="subchapter-view mt-5">
+            <article class="card space-y-6">
+              <div>
+                <span class="text-xs font-bold text-violet-700 uppercase block mb-1">TOPIK 05 • PEMROGRAMAN VISUAL BLOK</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mb-2">E. Pemrograman Visual Scratch: Antarmuka, Kode Blok, & Pembuatan Game</h3>
+                <p class="text-slate-700 text-sm leading-relaxed">
+                  <strong>Scratch</strong> adalah lingkungan pemrograman visual berbasis blok yang dikembangkan oleh MIT Media Lab. Pada Scratch, pemrograman dilakukan dengan cara menyusun balok-balok kode (*drag and drop*) sehingga mempermudah pemula dalam memahami algoritma tanpa perlu mengkhawatirkan kesalahan penulisan kata (*syntax error*).
+                </p>
+              </div>
+
+              <!-- 1. Antarmuka Scratch -->
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                <h4 class="font-extrabold text-slate-800 text-base mb-3 flex items-center gap-2">
+                  <i data-lucide="layout-template" class="w-5 h-5 text-violet-600"></i> 1. Mengenal Antarmuka (Interface) Utama Scratch
+                </h4>
+                <div class="grid md:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3 bg-white rounded-lg border border-slate-200">
+                    <strong class="text-violet-900 block mb-1">a. Stage (Panggung Utama)</strong>
+                    <p class="text-slate-600">Layar eksekusi tempat animasi, karakter, dan interaksi program ditampilkan. Stage memiliki sistem koordinat Kartesius: Sumbu X (-240 s/d 240) dan Sumbu Y (-180 s/d 180).</p>
+                  </div>
+                  <div class="p-3 bg-white rounded-lg border border-slate-200">
+                    <strong class="text-violet-900 block mb-1">b. Sprite & Backdrop Pane</strong>
+                    <p class="text-slate-600">Area pengelolaan objek karakter (*Sprite*) dan dekorasi gambar latar belakang (*Backdrop*). Di sini kamu bisa menambah, menghapus, atau mengatur posisi awal Sprite.</p>
+                  </div>
+                  <div class="p-3 bg-white rounded-lg border border-slate-200">
+                    <strong class="text-violet-900 block mb-1">c. Blocks Palette (Koleksi Kategori Blok)</strong>
+                    <p class="text-slate-600">Kumpulan balok perintah program yang dikelompokkan berdasarkan warna dan fungsi operasionalnya (seperti Motion, Looks, Sound, Events, Control, dll).</p>
+                  </div>
+                  <div class="p-3 bg-white rounded-lg border border-slate-200">
+                    <strong class="text-violet-900 block mb-1">d. Scripts Area (Lembar Kerja Kode)</strong>
+                    <p class="text-slate-600">Papan kerja tempat kita menyeret (*drag*) dan menyusun balok-balok perintah menjadi satu skrip algoritma utuh yang saling terhubung.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Kategori Kode Blok Scratch -->
+              <div>
+                <h4 class="font-extrabold text-slate-800 text-base mb-3 flex items-center gap-2">
+                  <i data-lucide="blocks" class="w-5 h-5 text-violet-600"></i> 2. Kategori & Fungsi Berbagai Kode Blok Scratch
+                </h4>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  <div class="p-3 rounded-xl border border-yellow-200 bg-yellow-50">
+                    <span class="font-bold text-yellow-900 block mb-1">⚡ Events (Kuning)</span>
+                    <p class="text-slate-700">Pemicu berjalannya skrip program.<br><em>Contoh:</em> <code>when 🚩 clicked</code>, <code>when key [space] pressed</code>.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-blue-200 bg-blue-50">
+                    <span class="font-bold text-blue-900 block mb-1">🏃 Motion (Biru)</span>
+                    <p class="text-slate-700">Mengatur posisi & pergerakan Sprite.<br><em>Contoh:</em> <code>move 10 steps</code>, <code>turn ↻ 15 deg</code>, <code>go to x:0 y:0</code>.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-purple-200 bg-purple-50">
+                    <span class="font-bold text-purple-900 block mb-1">🎨 Looks (Ungu)</span>
+                    <p class="text-slate-700">Mengatur tampilan kostum & dialog.<br><em>Contoh:</em> <code>say "Halo!"</code>, <code>switch costume to []</code>.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-pink-200 bg-pink-50">
+                    <span class="font-bold text-pink-900 block mb-1">🔊 Sound (Pink)</span>
+                    <p class="text-slate-700">Memutar efek suara dan lagu.<br><em>Contoh:</em> <code>play sound [Pop] until done</code>, <code>change volume by -10</code>.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-amber-200 bg-amber-50">
+                    <span class="font-bold text-amber-900 block mb-1">🔄 Control (Oranye)</span>
+                    <p class="text-slate-700">Mengatur alur logika & perulangan.<br><em>Contoh:</em> <code>repeat (10)</code>, <code>forever</code>, <code>if ... then</code>.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-cyan-200 bg-cyan-50">
+                    <span class="font-bold text-cyan-900 block mb-1">🎯 Sensing (Cyan)</span>
+                    <p class="text-slate-700">Mendeteksi sentuhan, kursor, & input.<br><em>Contoh:</em> <code>touching [mouse]?</code>, <code>ask [] and wait</code>.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50">
+                    <span class="font-bold text-emerald-900 block mb-1">🔢 Operators (Hijau)</span>
+                    <p class="text-slate-700">Operasi matematika & perbandingan.<br><em>Contoh:</em> <code>pick random (1) to (10)</code>, <code>(score) > 50</code>.</p>
+                  </div>
+                  <div class="p-3 rounded-xl border border-orange-200 bg-orange-50">
+                    <span class="font-bold text-orange-900 block mb-1">📦 Variables (Oranye Tua)</span>
+                    <p class="text-slate-700">Menyimpan data nilai dinamis.<br><em>Contoh:</em> <code>set [Skor] to 0</code>, <code>change [Skor] by 1</code>.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Panduan Langkah Pembuatan Game Scratch: Tangkap Apel -->
+              <div class="p-5 border border-emerald-200 rounded-2xl bg-emerald-50/50">
+                <h4 class="font-extrabold text-emerald-900 text-base mb-2 flex items-center gap-2">
+                  <i data-lucide="gamepad-2" class="w-5 h-5 text-emerald-700"></i> 3. Game Dasar: "Tangkap Apel (Catching Apple)"
+                </h4>
+                <p class="text-xs text-slate-600 mb-4">Tujuan Game: Pemain mengontrol mangkok ke kiri-kanan untuk menangkap buah apel yang jatuh acak dari atas. Setiap kali apel tertangkap, skor bertambah 1 poin.</p>
+
+                <div class="space-y-3 text-xs">
+                  <div class="p-3 bg-white rounded-xl border border-emerald-200">
+                    <strong class="text-emerald-900 font-bold block mb-1">Langkah 1: Menyiapkan Karakter (Sprite) dan Latar (Backdrop)</strong>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1">
+                      <li>Klik ikon <strong>Choose a Sprite</strong> &gt; Cari dan pilih Sprite <strong>Bowl</strong> (Mangkok) dan <strong>Apple</strong> (Apel).</li>
+                      <li>Klik ikon <strong>Choose a Backdrop</strong> &gt; Pilih tema latar panggung <strong>Blue Sky</strong> atau <strong>Farm</strong>.</li>
+                    </ul>
+                  </div>
+
+                  <div class="p-3 bg-white rounded-xl border border-emerald-200">
+                    <strong class="text-emerald-900 font-bold block mb-1">Langkah 2: Pemrograman Gerakan Mangkok (Sprite Bowl)</strong>
+                    <p class="text-slate-700 mb-2">Mengatur agar mangkok dapat bergeser ke kanan dan kiri menggunakan tombol panah keyboard:</p>
+                    <pre class="codebox text-[11px] bg-slate-900 text-amber-300 p-2.5 rounded-lg font-mono">when 🚩 clicked
+forever
+  if &lt;key [right arrow v] pressed?&gt; then
+    change x by 10
+  end
+  if &lt;key [left arrow v] pressed?&gt; then
+    change x by -10
+  end
+end</pre>
+                  </div>
+
+                  <div class="p-3 bg-white rounded-xl border border-emerald-200">
+                    <strong class="text-emerald-900 font-bold block mb-1">Langkah 3: Pemrograman Jatuhnya Apel & Logika Penambahan Skor (Sprite Apple)</strong>
+                    <p class="text-slate-700 mb-2">Buat variabel baru bernama <strong>Skor</strong> pada kategori <em>Variables</em>, lalu susun kode berikut pada Sprite Apple:</p>
+                    <pre class="codebox text-[11px] bg-slate-900 text-emerald-400 p-2.5 rounded-lg font-mono">when 🚩 clicked
+set [Skor v] to 0
+forever
+  go to x: (pick random (-200) to (200)) y: 180
+  repeat until &lt;(y position) &lt; -160&gt;
+    change y by -5
+    if &lt;touching [Bowl v]?&gt; then
+      change [Skor v] by 1
+      play sound [Pop v] until done
+      go to x: (pick random (-200) to (200)) y: 180
+    end
+  end
+end</pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. Panduan Langkah Pembuatan Game Scratch: Hiu Pemakan Ikan & Kepiting -->
+              <div class="p-5 border border-sky-300 rounded-2xl bg-sky-50/70 shadow-sm">
+                <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+                  <h4 class="font-extrabold text-sky-900 text-base flex items-center gap-2">
+                    <i data-lucide="waves" class="w-5 h-5 text-sky-700"></i> 4. Game Lanjutan: "Hiu Pemakan Ikan & Hindari Kepiting"
+                  </h4>
+                  <span class="text-xs font-bold bg-sky-200 text-sky-800 px-3 py-1 rounded-full">Fitur Tambahan: Speed Up & Game Over</span>
+                </div>
+                <p class="text-xs text-slate-700 mb-4 leading-relaxed">
+                  <strong>Konsep Utama Game:</strong> Pemain mengendalikan <strong>Hiu (Shark)</strong> untuk berburu <strong>Ikan Kecil (Fish)</strong> demi mendapat poin. Semakin tinggi poin yang didapatkan, pergerakan Ikan akan <strong>semakin cepat (Akselerasi)</strong>. Namun, Hiu harus berhati-hati menghindari <strong>Kepiting (Crab)</strong>! Jika Hiu menyentuh Kepiting, game akan langsung <strong>Game Over</strong>.
+                </p>
+
+                <div class="space-y-4 text-xs">
+                  <div class="p-3.5 bg-white rounded-xl border border-sky-200">
+                    <strong class="text-sky-900 font-bold block mb-1">Langkah 1: Menyiapkan Objek Karakter & Latar Bawah Laut</strong>
+                    <ul class="list-disc list-inside text-slate-700 space-y-1">
+                      <li>Pilih <strong>Backdrop</strong> bertema bawah laut: <code>Underwater 1</code> atau <code>Underwater 2</code>.</li>
+                      <li>Tambah Sprite Hiu utama: <strong>Shark2</strong>.</li>
+                      <li>Tambah Sprite Makanan: <strong>Fish</strong>.</li>
+                      <li>Tambah Sprite Musuh/Rintangan: <strong>Crab</strong> (Kepiting).</li>
+                    </ul>
+                  </div>
+
+                  <div class="p-3.5 bg-white rounded-xl border border-sky-200">
+                    <strong class="text-sky-900 font-bold block mb-1">Langkah 2: Pemrograman Pergerakan Hiu (Sprite Shark2)</strong>
+                    <p class="text-slate-700 mb-2">Buat Hiu bergerak mulus mengikuti posisi kursor mouse pemain:</p>
+                    <pre class="codebox text-[11px] bg-slate-900 text-sky-300 p-2.5 rounded-lg font-mono">when 🚩 clicked
+forever
+  point towards [mouse-pointer v]
+  move (5) steps
+end</pre>
+                  </div>
+
+                  <div class="p-3.5 bg-white rounded-xl border border-sky-200">
+                    <strong class="text-sky-900 font-bold block mb-1">Langkah 3: Pemrograman Ikan Kecil (Poin & Akselerasi Kecepatan Otomatis)</strong>
+                    <p class="text-slate-700 mb-2">
+                      Buat dua buah variabel baru: <code>Skor</code> dan <code>Kecepatan Ikan</code>. Ketika <code>Skor</code> mencapai 5 poin, kecepatan bertambah ke 8, dan saat mencapai 15 poin, kecepatan bertambah ke 12.
+                    </p>
+                    <pre class="codebox text-[11px] bg-slate-900 text-emerald-300 p-2.5 rounded-lg font-mono">when 🚩 clicked
+set [Skor v] to 0
+set [Kecepatan Ikan v] to 4
+show
+forever
+  move (Kecepatan Ikan) steps
+  if on edge, bounce
+  
+  if &lt;(Skor) &gt; 5&gt; then
+    set [Kecepatan Ikan v] to 8
+  end
+  if &lt;(Skor) &gt; 15&gt; then
+    set [Kecepatan Ikan v] to 12
+  end
+  
+  if &lt;touching [Shark2 v]?&gt; then
+    change [Skor v] by 1
+    play sound [Bite v] until done
+    go to (random position v)
+  end
+end</pre>
+                  </div>
+
+                  <div class="p-3.5 bg-white rounded-xl border border-sky-200">
+                    <strong class="text-sky-900 font-bold block mb-1">Langkah 4: Pemrograman Kepiting (Rintangan Musuh & Game Over)</strong>
+                    <p class="text-slate-700 mb-2">
+                      Kepiting akan berjalan patroli secara acak. Jika menyentuh Hiu, Kepiting akan menampilkan pesan "Game Over!" dan menghentikan seluruh permainan.
+                    </p>
+                    <pre class="codebox text-[11px] bg-slate-900 text-rose-300 p-2.5 rounded-lg font-mono">when 🚩 clicked
+show
+forever
+  move (3) steps
+  turn ↻ (pick random (-15) to (15)) degrees
+  if on edge, bounce
+  
+  if &lt;touching [Shark2 v]?&gt; then
+    play sound [Oops v] until done
+    say [GAME OVER! Kamu Menabrak Kepiting!] for (2) seconds
+    stop [all v]
+  end
+end</pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. Embed Proyek Simulasi Interactive Scratch -->
+              <div>
+                <h4 class="font-extrabold text-slate-800 text-base mb-2">5. Simulasi Interactive Project Scratch</h4>
+                <p class="text-sm text-slate-600 mb-3">Jalankan dan mainkan proyek contoh Scratch di bawah ini langsung dari browser Anda:</p>
+                <div class="aspect-video w-full rounded-2xl overflow-hidden border bg-slate-900 shadow-sm">
+                  <iframe src="https://scratch.mit.edu/projects/10128/embed" class="w-full h-full" allowtransparency="true" frameborder="0" scrolling="no" allowfullscreen></iframe>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Subbab F Bab 2 -->
+          <section id="m2-matching" class="subchapter-view mt-5">
+            <article class="card">
+              <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+                <div>
+                  <h3 class="font-extrabold text-xl text-slate-900">F. Kuis Pasang Istilah & Definisi Bab 2</h3>
+                  <p class="text-xs text-slate-500">Klik istilah di sebelah kiri, lalu klik pasangan definisi yang sesuai di sebelah kanan.</p>
+                </div>
+                <span id="match-count-badge" class="text-xs bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full">0 / 6 Terpasang</span>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-4">
+                <div id="terms-column" class="space-y-2"></div>
+                <div id="defs-column" class="space-y-2"></div>
+              </div>
+
+              <div id="match-feedback-msg" class="mt-4 p-3 rounded-xl bg-slate-100 text-sm font-extrabold text-slate-700 min-h-[42px] flex items-center">
+                Pilih salah satu istilah di sebelah kiri untuk memulai.
+              </div>
+              <button id="btn-restart-match" type="button" class="mt-3 text-xs bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg font-bold hover:bg-slate-300">
+                Mulai Ulang Kuis Pasang Istilah
+              </button>
+            </article>
+          </section>
+
+          <!-- Subbab G Bab 2 -->
+          <section id="m2-refleksi" class="subchapter-view mt-5">
+            <article class="card">
+              <h3 class="text-xl font-extrabold text-slate-900">G. Refleksi Pembelajaran Bab 2</h3>
+              <p class="text-sm text-slate-600 mt-1 mb-4">Beri tanda centang pada poin-poin materi yang telah kamu kuasai:</p>
+
+              <div class="space-y-2 text-sm text-slate-800">
+                <label class="flex gap-2 items-center cursor-pointer"><input class="progress-check" type="checkbox"> Paham perbedaan Function (return value) dan Procedure</label>
+                <label class="flex gap-2 items-center cursor-pointer"><input class="progress-check" type="checkbox"> Memahami 3 manfaat utama penggunaan Library</label>
+                <label class="flex gap-2 items-center cursor-pointer"><input class="progress-check" type="checkbox"> Memahami antarmuka, kategori blok, &amp; langkah pembuatan game Scratch (Apel & Hiu)</label>
+                <label class="flex gap-2 items-center cursor-pointer"><input class="progress-check" type="checkbox"> Mampu menelusuri alur logika flowchart &amp; pseudocode</label>
+              </div>
+
+              <label for="module2-notes" class="mt-5 block font-bold text-sm text-slate-900">Catatan Pemahaman &amp; Pertanyaan Refleksi Siswa:</label>
+              <textarea id="module2-notes" class="mt-2 w-full rounded-xl border p-3 text-sm" rows="3" placeholder="Tuliskan poin yang paling kamu pahami atau kendala belajar yang ditemui..."></textarea>
+              <button id="save-m2-btn" type="button" class="mt-4 rounded-xl bg-violet-700 px-5 py-3 font-bold text-white hover:bg-violet-800">Simpan Jawaban Bab 2 ke Guru</button>
+            </article>
+          </section>
+        </section>
+
+        <!-- BAB 3 -->
+        <section id="module3" class="module-view mt-6 search-target">
+<div class="digilab">
+<header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+            <rect x="3" y="5" width="30" height="20" rx="3" stroke="#38BDF8" stroke-width="2.5"/>
+            <path d="M12 31H24M18 25V31" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="18" cy="15" r="4.5" stroke="#2DD4BF" stroke-width="2.2"/>
+            <path d="M21.5 18.5L25 22" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="brand-title">DigiLab IX: Detektif Sistem Komputer</h2>
+          <p class="brand-sub">Informatika Kelas IX • SMP Negeri 1 Baubau</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="student-badge" id="headerStudentBadge" title="Identitas Peserta Didik">
+          👤 <span id="displayStudentName">Siswa Kelas IX</span> (<span id="displayPcNumber">PC-Lab</span>)
+        </div>
+        <div class="progress-wrap" aria-label="Progres Belajar">
+          <div class="progress-label">Progres: <strong id="globalProgressText">17%</strong></div>
+          <div class="progress-track">
+            <div class="progress-fill" id="globalProgressBar" style="width: 17%;"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-guide" id="btnOpenGuide" aria-label="Buka Petunjuk Penggunaan">
+          ❓ Petunjuk
+        </button>
+      </div>
+    </div>
+  </header>
+<nav class="stepper-nav" aria-label="Navigasi Tahapan Belajar">
+    <div class="stepper-inner">
+      <button type="button" class="step-btn active" data-step="0" id="nav-0">
+        <span class="step-num">1</span>
+        <span class="step-text">Beranda</span>
+      </button>
+      <button type="button" class="step-btn" data-step="1" id="nav-1">
+        <span class="step-num">2</span>
+        <span class="step-text">Tujuan</span>
+      </button>
+      <button type="button" class="step-btn" data-step="2" id="nav-2">
+        <span class="step-num">3</span>
+        <span class="step-text">Materi</span>
+      </button>
+      <button type="button" class="step-btn" data-step="3" id="nav-3">
+        <span class="step-num">4</span>
+        <span class="step-text">Aktivitas</span>
+      </button>
+      <button type="button" class="step-btn" data-step="4" id="nav-4">
+        <span class="step-num">5</span>
+        <span class="step-text">Evaluasi</span>
+      </button>
+      <button type="button" class="step-btn" data-step="5" id="nav-5">
+        <span class="step-num">6</span>
+        <span class="step-text">Hasil</span>
+      </button>
+    </div>
+  </nav>
+<main class="app-main">
+    <!-- ==================== HALAMAN 1: BERANDA ==================== -->
+    <section class="view-section active" id="view-0" aria-labelledby="title-beranda">
+      <div class="hero-grid">
+        <div class="card hero-card">
+          <span class="pill-badge">BAB III: LITERASI DIGITAL UNTUK PRODUKTIVITAS</span>
+          <h2 id="title-beranda" class="hero-title">Selamat Datang di Laboratorium Virtual DigiLab IX!</h2>
+          <p class="hero-desc">
+            Pernahkah kamu bertanya bagaimana ketikan keyboard berubah menjadi tulisan di layar, atau mengapa komputer tiba-tiba macet (<em>hang</em>)? Mari jelajahi <strong>"Dapur Data Komputer"</strong> dan jadilah <strong>Detektif Sistem Komputer</strong> yang sigap dan bijak!
+          </p>
+
+          <form id="studentForm" class="identity-form" autocomplete="off">
+            <div class="form-group">
+              <label for="inputStudentName">Nama Siswa / Anggota Kelompok:</label>
+              <input type="text" id="inputStudentName" placeholder="Contoh: Andi Pratama &amp; Bunga Citra" maxlength="60" />
+            </div>
+            <div class="form-group">
+              <label for="inputPcNumber">Kelas &amp; Nomor PC Lab:</label>
+              <input type="text" id="inputPcNumber" placeholder="Contoh: IX-A / PC-05" maxlength="30" />
+            </div>
+            <div class="hero-actions">
+              <button type="submit" class="btn btn-primary btn-lg">
+                🚀 Mulai Eksplorasi →
+              </button>
+              <button type="button" class="btn btn-outline btn-lg" id="btnHeroGuide">
+                📖 Cara Menggunakan Aplikasi
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card hero-visual-card">
+          <!-- Ilustrasi SVG Lokal 100% Offline -->
+          <svg viewBox="0 0 420 310" class="hero-svg" role="img" aria-label="Ilustrasi Siklus Input Proses Output Komputer">
+            <rect x="10" y="10" width="400" height="290" rx="18" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+            <!-- Monitor -->
+            <rect x="135" y="45" width="150" height="105" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+            <rect x="145" y="55" width="130" height="82" rx="4" fill="#0F172A"/>
+            <!-- Grafik & Kaca Pembesar di layar -->
+            <rect x="158" y="95" width="18" height="30" rx="2" fill="#38BDF8"/>
+            <rect x="184" y="80" width="18" height="45" rx="2" fill="#2DD4BF"/>
+            <rect x="210" y="68" width="18" height="57" rx="2" fill="#FBBF24"/>
+            <circle cx="242" cy="92" r="18" fill="none" stroke="#38BDF8" stroke-width="4"/>
+            <line x1="255" y1="105" x2="268" y2="118" stroke="#FBBF24" stroke-width="5" stroke-linecap="round"/>
+            <!-- Stand Monitor -->
+            <path d="M192 150H228L235 174H185L192 150Z" fill="#64748B"/>
+            <rect x="165" y="174" width="90" height="8" rx="4" fill="#475569"/>
+            <!-- Keyboard & Mouse -->
+            <rect x="120" y="195" width="145" height="28" rx="6" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+            <rect x="280" y="195" width="24" height="34" rx="12" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+            <!-- Label IPO -->
+            <rect x="35" y="242" width="100" height="36" rx="8" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.5"/>
+            <text x="85" y="265" text-anchor="middle" font-size="13" font-weight="bold" fill="#1E3A8A">1. INPUT</text>
+            <path d="M140 260H156" stroke="#0D9488" stroke-width="3" stroke-linecap="round"/>
+            <rect x="160" y="242" width="100" height="36" rx="8" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5"/>
+            <text x="210" y="265" text-anchor="middle" font-size="13" font-weight="bold" fill="#115E59">2. PROSES</text>
+            <path d="M264 260H280" stroke="#0D9488" stroke-width="3" stroke-linecap="round"/>
+            <rect x="285" y="242" width="100" height="36" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+            <text x="335" y="265" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400E">3. OUTPUT</text>
+          </svg>
+          <div class="info-callout">
+            <strong>💡 Tahukah Kamu?</strong><br />
+            Komputer bekerja persis seperti <strong>Dapur Masak</strong>: ada bahan mentah masuk, meja tempat meracik, koki yang memasak, lemari es penyimpan, dan hidangan siap saji!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 2: TUJUAN PEMBELAJARAN ==================== -->
+    <section class="view-section" id="view-1" aria-labelledby="title-tujuan">
+      <div class="section-header">
+        <span class="pill-badge">TAHAP 1 • KENALI MISI BELAJARMU</span>
+        <h2 id="title-tujuan">Tujuan Pembelajaran (Pertemuan 1)</h2>
+        <p>Setelah menjelajahi aplikasi ini, kamu diharapkan mampu menuntaskan 3 misi utama berikut:</p>
+      </div>
+
+      <div class="mindful-box">
+        <div class="mindful-icon">🧘</div>
+        <div>
+          <strong>Sejenak Fokus (Mindful Check-in):</strong>
+          Tarik napas dalam selama 3 detik, hembuskan perlahan. Sadari bahwa komputer adalah alat bantu yang dikendalikan oleh pikiran cerdasmu—bukan sebaliknya.
+        </div>
+      </div>
+
+      <div class="goals-grid">
+        <article class="card goal-card" tabindex="0">
+          <div class="goal-badge bg-blue">MISI 1 • TP 1.1</div>
+          <h3>Memahami Dapur Data (Input – Proses – Output)</h3>
+          <p>Menjelaskan tahapan pemrosesan data pada komputer beserta fungsi komponen utamanya (<strong>Input, RAM, CPU [ALU &amp; CU], Storage, Output</strong>) menggunakan analogi kehidupan sehari-hari.</p>
+          <div class="goal-tag">🔍 Eksplorasi Diagram &amp; Simulator RAM</div>
+        </article>
+
+        <article class="card goal-card" tabindex="0">
+          <div class="goal-badge bg-teal">MISI 2 • TP 1.2</div>
+          <h3>Menjadi Detektif Masalah Komputer</h3>
+          <p>Mendiagnosis penyebab dan menentukan langkah solusi pertama yang tepat saat komputer mengalami masalah dasar (<strong>komputer lambat/hang, BSOD, virus shortcut, atau monitor mati</strong>).</p>
+          <div class="goal-tag">🛠️ Klinik Simulasi Troubleshooting</div>
+        </article>
+
+        <article class="card goal-card" tabindex="0">
+          <div class="goal-badge bg-amber">MISI 3 • TP 1.3</div>
+          <h3>Menerapkan Digital Mindfulness</h3>
+          <p>Mengidentifikasi dampak penggunaan teknologi digital pada bidang <strong>pendidikan, kesehatan, lingkungan, dan ekonomi</strong> serta memilih kebiasaan bijak untuk mengatasinya.</p>
+          <div class="goal-tag">🌱 Tantangan Keseimbangan Digital</div>
+        </article>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" class="btn btn-secondary" data-goto="0">← Sebelumnya</button>
+        <button type="button" class="btn btn-primary" data-goto="2">Selanjutnya: Jelajahi Materi →</button>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 3: MATERI & SIMULATOR ==================== -->
+    <section class="view-section" id="view-2" aria-labelledby="title-materi">
+      <div class="section-header">
+        <span class="pill-badge">TAHAP 2 • MEMAHAMI &amp; BEREKSPERIMEN</span>
+        <h2 id="title-materi">Dapur Data Komputer (IPO) &amp; Simulator Beban RAM</h2>
+        <p>Klik setiap komponen pada diagram sebelah kiri untuk melihat analoginya, lalu uji kapasitas memori pada simulator sebelah kanan.</p>
+      </div>
+
+      <div class="video-grid"><figure class="video-box no-print">
+  <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>TP 1.1 • Dapur Data (Input–Proses–Output)</strong><small>Tonton sebelum mencoba diagram dan simulator RAM.</small></figcaption>
+  <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab3-tp1-dapur-data.mp4" type="video/mp4"></video>
+  <div class="video-missing" hidden>⚠️ Video belum ditemukan. Simpan file di <code>assets/videos/bab3-tp1-dapur-data.mp4</code></div>
+</figure>
+<figure class="video-box no-print">
+  <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>TP 1.2 • Detektif Masalah Komputer</strong><small>Langkah awal saat komputer hang, BSOD, atau virus shortcut.</small></figcaption>
+  <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab3-tp2-troubleshooting.mp4" type="video/mp4"></video>
+  <div class="video-missing" hidden>⚠️ Video belum ditemukan. Simpan file di <code>assets/videos/bab3-tp2-troubleshooting.mp4</code></div>
+</figure>
+<figure class="video-box no-print">
+  <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>TP 1.3 • Digital Mindfulness</strong><small>Bijak menggunakan teknologi digital.</small></figcaption>
+  <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab3-tp3-digital-mindfulness.mp4" type="video/mp4"></video>
+  <div class="video-missing" hidden>⚠️ Video belum ditemukan. Simpan file di <code>assets/videos/bab3-tp3-digital-mindfulness.mp4</code></div>
+</figure>
+</div>
+<div class="material-grid">
+        <!-- KOLOM KIRI: DIAGRAM INTERAKTIF DAPUR DATA -->
+        <div class="card">
+          <h3 class="card-title">🍳 Diagram Interaktif: Dapur Data Komputer</h3>
+          <p class="card-sub">Ketuk/klik salah satu kotak komponen di bawah ini:</p>
+
+          <div class="ipo-diagram">
+            <button type="button" class="ipo-node active" data-comp="input">
+              <span class="node-icon">⌨️</span>
+              <strong>INPUT (Masukan)</strong>
+              <small>Analogi: Bahan Mentah</small>
+            </button>
+
+            <div class="ipo-arrow">➔</div>
+
+            <button type="button" class="ipo-node" data-comp="ram">
+              <span class="node-icon">📋</span>
+              <strong>RAM (Memori Kerja)</strong>
+              <small>Analogi: Meja Dapur</small>
+            </button>
+
+            <div class="ipo-arrow">⇄</div>
+
+            <button type="button" class="ipo-node" data-comp="cpu">
+              <span class="node-icon">👨‍🍳</span>
+              <strong>CPU (ALU &amp; CU)</strong>
+              <small>Analogi: Koki Utama</small>
+            </button>
+
+            <div class="ipo-arrow">⇄</div>
+
+            <button type="button" class="ipo-node" data-comp="storage">
+              <span class="node-icon">🧊</span>
+              <strong>STORAGE (SSD/HDD)</strong>
+              <small>Analogi: Lemari Es</small>
+            </button>
+
+            <div class="ipo-arrow">➔</div>
+
+            <button type="button" class="ipo-node" data-comp="output">
+              <span class="node-icon">🖥️</span>
+              <strong>OUTPUT (Keluaran)</strong>
+              <small>Analogi: Hidangan Siap Saji</small>
+            </button>
+          </div>
+
+          <!-- Panel Detail Komponen Terpilih -->
+          <div class="comp-detail-box" id="compDetailBox" aria-live="polite">
+            <div class="detail-header">
+              <span class="detail-badge" id="compAnalogy">Analogi Dapur: Bahan Mentah (Sayur, Buah, Bumbu)</span>
+              <h4 id="compTitle">Perangkat Input (Masukan)</h4>
+            </div>
+            <p id="compDesc">
+              Perangkat keras yang bertugas memasukkan data, teks, suara, atau perintah dari pengguna ke dalam sistem komputer agar dapat diproses.
+            </p>
+            <div class="detail-examples">
+              <strong>Contoh Perangkat:</strong> <span id="compExamples">Keyboard, Mouse, Mikrofon, Scanner, Webcam.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: SIMULATOR BEBAN RAM & CPU -->
+        <div class="card">
+          <h3 class="card-title">⚡ Simulator Beban RAM &amp; CPU</h3>
+          <p class="card-sub">Buka beberapa aplikasi sekaligus untuk melihat apa yang terjadi pada "Meja Dapur" (RAM):</p>
+
+          <div class="sim-apps-list" id="simAppsList">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+
+          <div class="sim-meters">
+            <div class="meter-block">
+              <div class="meter-top">
+                <span><strong>Kapasitas Meja Kerja (RAM):</strong></span>
+                <span class="meter-val" id="ramPercentText">15% (Lega)</span>
+              </div>
+              <div class="meter-bar-bg">
+                <div class="meter-bar-fill status-ok" id="ramBarFill" style="width: 15%;"></div>
+              </div>
+            </div>
+
+            <div class="meter-block">
+              <div class="meter-top">
+                <span><strong>Kesibukan Koki (CPU):</strong></span>
+                <span class="meter-val" id="cpuPercentText">10% (Santai)</span>
+              </div>
+              <div class="meter-bar-bg">
+                <div class="meter-bar-fill status-ok" id="cpuBarFill" style="width: 10%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-status-banner status-ok" id="simStatusBanner" aria-live="polite">
+            <strong>✅ STATUS NORMAL:</strong> Meja dapur (RAM) masih sangat luas. Koki (CPU) dapat memproses perintah dengan cepat dan lancar!
+          </div>
+
+          <div class="sim-footer-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetSim">
+              🔄 Tutup Semua Aplikasi (Reset)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" class="btn btn-secondary" data-goto="1">← Sebelumnya</button>
+        <button type="button" class="btn btn-primary" data-goto="3">Selanjutnya: Masuk ke Aktivitas Lab →</button>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 4: AKTIVITAS INTERAKTIF ==================== -->
+    <section class="view-section" id="view-3" aria-labelledby="title-aktivitas">
+      <div class="section-header">
+        <span class="pill-badge">TAHAP 3 • MENGAPLIKASIKAN &amp; MEMECAHKAN MASALAH</span>
+        <h2 id="title-aktivitas">Laboratorium Aktivitas Interaktif</h2>
+        <p>Selesaikan ketiga tantangan praktik berikut (mendukung sentuhan layar Papan Interaktif Digital maupun klik mouse):</p>
+      </div>
+
+      <!-- TAB 3 MISI AKTIVITAS -->
+      <div class="activity-tabs" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-match">
+          1. 🧩 Cocokkan Analogi Dapur (<span id="matchProgressBadge">0/5</span>)
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-cases">
+          2. 🕵️ Klinik Troubleshooting (<span id="caseProgressBadge">0/3</span>)
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-mindful">
+          3. 🌱 Digital Mindfulness (<span id="mindfulProgressBadge">0/4</span>)
+        </button>
+      </div>
+
+      <!-- KONTEN TAB 1: COCOKKAN ANALOGI (TAP / DRAG & DROP) -->
+      <div class="tab-panel active" id="tab-match">
+        <div class="card">
+          <div class="panel-instruction">
+            <strong>Cara Bermain:</strong> Ketuk/klik salah satu <strong>Kartu Komponen Komputer</strong> di kiri (atau seret), lalu ketuk/jatuhkan ke <strong>Kotak Analogi Dapur</strong> yang tepat di kanan!
+          </div>
+          <div class="match-feedback" id="matchFeedback" aria-live="polite">
+            Pilih satu kartu komponen komputer di sebelah kiri untuk memulai pencocokan.
+          </div>
+          <div class="match-arena">
+            <div class="match-col">
+              <h4>Komponen Komputer</h4>
+              <div id="matchSources" class="match-list"></div>
+            </div>
+            <div class="match-col">
+              <h4>Analogi Dapur Masak</h4>
+              <div id="matchTargets" class="match-list"></div>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetMatch">🔄 Ulangi Pencocokan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KONTEN TAB 2: KLINIK TROUBLESHOOTING (STUDI KASUS LKPD 1) -->
+      <div class="tab-panel" id="tab-cases">
+        <div class="card">
+          <div class="case-selector" id="caseSelector"></div>
+          <div class="case-workspace" id="caseWorkspace"></div>
+        </div>
+      </div>
+
+      <!-- KONTEN TAB 3: DIGITAL MINDFULNESS (4 BIDANG DAMPAK) -->
+      <div class="tab-panel" id="tab-mindful">
+        <div class="card">
+          <div class="panel-instruction">
+            <strong>Misi Keseimbangan Digital:</strong> Pilih tindakan sadar (<em>mindful</em>) terbaik untuk mengatasi gangguan teknologi pada 4 bidang kehidupan berikut:
+          </div>
+          <div class="mindful-grid" id="mindfulCardsContainer"></div>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" class="btn btn-secondary" data-goto="2">← Sebelumnya</button>
+        <button type="button" class="btn btn-primary" data-goto="4">Selanjutnya: Uji Kompetensi (Evaluasi) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 5: EVALUASI AKHIR ==================== -->
+    <section class="view-section" id="view-4" aria-labelledby="title-evaluasi">
+      <div class="section-header">
+        <span class="pill-badge">TAHAP 4 • UJI KOMPETENSI DETEKTIF</span>
+        <h2 id="title-evaluasi">Evaluasi Pemahaman (10 Soal)</h2>
+        <p>Bacalah setiap studi kasus dan pertanyaan dengan saksama, lalu pilih satu jawaban yang paling tepat.</p>
+      </div>
+
+      <div class="card quiz-card">
+        <div class="quiz-topbar">
+          <span class="quiz-counter" id="quizCounter">Soal 1 dari 10</span>
+          <span class="quiz-topic-badge" id="quizTopicBadge">TP 1.1 • Siklus Pemrosesan Data</span>
+          <span class="quiz-score-live">Skor Sementara: <strong id="liveQuizScore">0</strong></span>
+        </div>
+
+        <div class="quiz-question-box">
+          <h3 id="quizQuestionText">Memuat pertanyaan...</h3>
+        </div>
+
+        <div class="quiz-options" id="quizOptionsContainer"></div>
+
+        <div class="quiz-feedback-box hidden" id="quizFeedbackBox" aria-live="polite"></div>
+
+        <div class="quiz-actions">
+          <button type="button" class="btn btn-primary hidden" id="btnNextQuestion">
+            Soal Berikutnya →
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" class="btn btn-secondary" data-goto="3">← Kembali ke Aktivitas</button>
+        <button type="button" class="btn btn-outline" data-goto="5" id="btnSkipToResult">Lihat Rekap Hasil →</button>
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN 6: HASIL & REFLEKSI ==================== -->
+    <section class="view-section" id="view-5" aria-labelledby="title-hasil">
+      <div class="section-header no-print">
+        <span class="pill-badge">TAHAP 5 • LAPORAN CAPAIAN &amp; REFLEKSI</span>
+        <h2 id="title-hasil">Laporan Hasil Belajar Detektif Sistem Komputer</h2>
+        <p>Tunjukkan layar ini kepada Bapak/Ibu Guru atau cetak sebagai bukti penyelesaian pembelajaran.</p>
+      </div>
+
+      <div class="result-grid">
+        <!-- KARTU SERTIFIKAT / SKOR -->
+        <div class="card result-summary-card">
+          <div class="cert-header">
+            <span class="cert-school">SMP NEGERI 1 BAUBAU • INFORMATIKA KELAS IX</span>
+            <h3>KARTU HASIL DETEKTIF SISTEM KOMPUTER</h3>
+          </div>
+
+          <div class="cert-identity">
+            <div><strong>Nama / Kelompok:</strong> <span id="resStudentName">Siswa Kelas IX</span></div>
+            <div><strong>Kelas / PC Lab:</strong> <span id="resPcNumber">PC-Lab</span></div>
+          </div>
+
+          <div class="score-showcase">
+            <div class="score-circle">
+              <span class="score-number" id="finalScoreValue">0</span>
+              <span class="score-max">/ 100</span>
+            </div>
+            <div class="score-rank-info">
+              <span class="rank-label">Predikat Capaian:</span>
+              <h4 id="finalRankTitle">Calon Detektif Komputer</h4>
+              <p id="finalRankDesc">Selesaikan 10 soal pada halaman Evaluasi untuk mendapatkan skor lengkapmu.</p>
+            </div>
+          </div>
+
+          <div class="tp-breakdown">
+            <h4>Rincian Penguasaan Tujuan Pembelajaran:</h4>
+            <div class="tp-row">
+              <span>TP 1.1 • Siklus IPO &amp; Analogi Dapur (4 Soal)</span>
+              <strong id="tp1ScoreText">0 / 4 Benar</strong>
+            </div>
+            <div class="tp-row">
+              <span>TP 1.2 • Diagnosis &amp; Troubleshooting (4 Soal)</span>
+              <strong id="tp2ScoreText">0 / 4 Benar</strong>
+            </div>
+            <div class="tp-row">
+              <span>TP 1.3 • Digital Mindfulness (2 Soal)</span>
+              <strong id="tp3ScoreText">0 / 2 Benar</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU REFLEKSI & KESELAMATAN LAB -->
+        <div class="card reflection-card">
+          <h3 class="card-title">📝 Ceklis Refleksi Pemahaman Diri</h3>
+          <p class="card-sub">Beri tanda centang pada hal-hal yang sudah kamu kuasai hari ini:</p>
+
+          <div class="reflection-list">
+            <label class="refl-item">
+              <input type="checkbox" class="refl-check" />
+              <span>Saya memahami alur <strong>Input – Proses – Output</strong> serta fungsi RAM, CPU (ALU &amp; CU), dan Storage.</span>
+            </label>
+            <label class="refl-item">
+              <input type="checkbox" class="refl-check" />
+              <span>Saya mengetahui langkah pertama menangani komputer <strong>hang</strong>, <strong>virus shortcut</strong>, dan <strong>monitor No Signal</strong>.</span>
+            </label>
+            <label class="refl-item">
+              <input type="checkbox" class="refl-check" />
+              <span>Saya mampu menerapkan kebiasaan <strong>Digital Mindfulness</strong> saat belajar dan menggunakan gawai.</span>
+            </label>
+            <label class="refl-item">
+              <input type="checkbox" class="refl-check" />
+              <span>Saya siap mematikan komputer lab melalui menu <strong>Start &gt; Power &gt; Shut down</strong> secara tertib.</span>
+            </label>
+          </div>
+
+          <div class="safety-reminder">
+            <strong>⚠️ Pengingat Keselamatan Lab Komputer:</strong><br />
+            Sebelum meninggalkan meja komputer, pastikan menutup semua aplikasi dan melakukan <strong>Shut Down</strong> melalui sistem operasi (jangan mencabut kabel listrik secara langsung!).
+          </div>
+
+          <div class="result-actions no-print">
+            <button type="button" class="btn btn-primary" id="btnPrintResult">
+              🖨️ Cetak / Simpan PDF Laporan
+            </button>
+            <button type="button" class="btn btn-outline" id="btnRestartAll">
+              🔄 Ulangi Kuis Evaluasi
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-footer no-print">
+        <button type="button" class="btn btn-secondary" data-goto="4">← Kembali ke Evaluasi</button>
+        <button type="button" class="btn btn-outline" data-goto="0">🏠 Kembali ke Beranda</button>
+      </div>
+    <article class="card student-card no-print" style="margin-top:1.25rem">
+  <h3 class="card-title">📝 Refleksi Bab 3</h3>
+  <div class="reflect-list">
+    <label><input class="progress-check" type="checkbox"> Saya bisa menjelaskan alur Input–Proses–Output pada komputer</label>
+    <label><input class="progress-check" type="checkbox"> Saya bisa menentukan langkah awal saat komputer bermasalah</label>
+    <label><input class="progress-check" type="checkbox"> Saya berkomitmen menerapkan digital mindfulness</label>
+  </div>
+  <textarea id="module3-notes" rows="3" placeholder="Catatan refleksi Bab 3..."></textarea>
+  <button id="save-m3-btn" type="button" class="btn btn-primary">Simpan Jawaban Bab 3</button>
+</article>
+</section>
+  </main>
+<footer class="app-footer no-print">
+    <p>DigiLab IX • Media Pembelajaran Interaktif Informatika Kelas IX (Bab III: Literasi Digital untuk Produktivitas) — SMP Negeri 1 Baubau</p>
+  </footer>
+<!-- MODAL PETUNJUK PENGGUNAAN -->
+  <div class="modal-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="guideModalTitle">📖 Petunjuk Penggunaan DigiLab IX</h3>
+        <button type="button" class="modal-close" id="btnCloseGuide" aria-label="Tutup Petunjuk">✕</button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-steps">
+          <li><strong>Isi Identitas Kelompok:</strong> Ketik nama anggota kelompok dan nomor PC lab di halaman Beranda agar tercetak otomatis di kartu hasil akhir.</li>
+          <li><strong>Ikuti 6 Tahap Navigasi:</strong> Gunakan bilah langkah di bagian atas atau tombol <em>Selanjutnya</em> di bagian bawah untuk berpindah antarhalaman.</li>
+          <li><strong>Eksplorasi Interaktif:</strong> Klik kotak komponen <em>Dapur Data</em> untuk melihat penjelasan analogi, dan coba buka-tutup aplikasi virtual pada <em>Simulator RAM</em>.</li>
+          <li><strong>Ramah Layar Sentuh (PID) &amp; Mouse:</strong> Pada aktivitas mencocokkan analogi, kamu cukup mengetuk kartu di kiri lalu mengetuk kotak pasangan di kanan (atau menyeretnya).</li>
+          <li><strong>Evaluasi &amp; Laporan:</strong> Kerjakan 10 soal evaluasi untuk melihat umpan balik langsung dan cetak kartu hasil belajarmu.</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnConfirmGuide">Mengerti, Lanjutkan Belajar!</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+        <!-- BAB 4 -->
+        <section id="module4" class="module-view mt-6 search-target">
+          <article class="card student-card">
+            <p class="text-sm font-bold uppercase tracking-widest text-rose-700">Bab 4 • Informatika Kelas 9</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-slate-900">Keamanan Digital &amp; Perlindungan Data</h2>
+            <p class="mt-3 text-slate-600">Pelajari cara membuat kata sandi yang kuat dan menghindari bahaya kejahatan siber (*phishing*).</p>
+          </article>
+<figure class="video-box no-print">
+  <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>Bab 4 • Keamanan Digital</strong><small>Pengantar password kuat dan menghindari phishing.</small></figcaption>
+  <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab4-keamanan-digital.mp4" type="video/mp4"></video>
+  <div class="video-missing" hidden>⚠️ Video belum ditemukan. Simpan file di <code>assets/videos/bab4-keamanan-digital.mp4</code></div>
+</figure>
+
+          <nav class="mt-5 flex flex-wrap gap-2 no-print">
+            <button type="button" class="subchapter-button active rounded-xl px-3.5 py-2 text-sm" data-subchapter="m4-pass">A. Uji Password</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m4-phishing">B. Waspada Phishing</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m4-refleksi">C. Refleksi Bab 4</button>
+          </nav>
+
+          <section id="m4-pass" class="subchapter-view active mt-5">
+            <article class="card">
+              <h3 class="text-xl font-extrabold">A. Alat Penguji Kekuatan Kata Sandi</h3>
+              <p class="mt-2 text-sm text-slate-600">Ketikkan contoh kata sandi di bawah untuk menguji tingkat keamanannya (Tenang, data ini tidak disimpan):</p>
+              <input id="pass-test-input" type="text" placeholder="Masukkan contoh kata sandi..." class="mt-3 w-full border rounded-xl p-3 font-mono">
+              <div class="mt-3 flex items-center gap-3">
+                <span class="text-sm font-bold">Kekuatan:</span>
+                <span id="pass-strength-label" class="text-sm font-extrabold text-slate-400">Belum diisi</span>
+              </div>
+            </article>
+          </section>
+
+          <section id="m4-phishing" class="subchapter-view mt-5">
+            <article class="card">
+              <h3 class="text-xl font-extrabold">B. Mengenali Phishing</h3>
+              <p class="mt-2 leading-relaxed">Phishing adalah upaya penipuan untuk mencuri informasi sensitif seperti password atau nomor PIN melalui pesan palsu.</p>
+            </article>
+          </section>
+
+          <section id="m4-refleksi" class="subchapter-view mt-5">
+            <article class="card">
+              <h3 class="text-xl font-extrabold">C. Refleksi Bab 4</h3>
+              <div class="mt-3 space-y-2">
+                <label class="flex gap-2 items-center"><input class="progress-check" type="checkbox"> Saya paham kriteria password kuat</label>
+                <label class="flex gap-2 items-center"><input class="progress-check" type="checkbox"> Saya paham cara menghindari link phishing</label>
+              </div>
+              <textarea id="module4-notes" class="mt-3 w-full rounded-xl border p-3" rows="3" placeholder="Catatan refleksi Bab 4..."></textarea>
+              <button id="save-m4-btn" type="button" class="mt-3 rounded-xl bg-rose-700 px-5 py-3 font-bold text-white hover:bg-rose-800">Simpan Jawaban Bab 4</button>
+            </article>
+          </section>
+        </section>
+
+        <!-- FITUR TUGAS PRAKTIK -->
+        <section id="module-tugas" class="module-view mt-6">
+          <div class="card border-l-4 border-teal-600">
+            <h2 class="text-2xl font-extrabold text-slate-900">Pengumpulan Tugas Praktik Informatika</h2>
+            <p class="mt-1 text-slate-600 text-sm">Kirimkan hasil karya praktikummu (tautan Google Drive, link proyek Scratch, atau dokumen lembar kerja) di sini.</p>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6 mt-6">
+            <form id="tugas-submit-form" class="card">
+              <h3 class="font-extrabold text-lg text-teal-900 border-b pb-2 mb-3">Formulir Kirim Tugas</h3>
+              
+              <label class="block text-sm font-bold mt-2">Judul / Topik Tugas</label>
+              <select id="tugas-topic" required class="w-full border rounded-xl p-3 mt-1 bg-white">
+                <option value="">-- Pilih Topik Tugas --</option>
+                <option value="Praktik Excel / Google Sheets (Bab 1)">Praktik Excel / Google Sheets (Bab 1)</option>
+                <option value="Proyek Pemrograman Scratch (Bab 2)">Proyek Pemrograman Scratch (Bab 2)</option>
+                <option value="Poster / Kampanye Anti Hoaks (Bab 3)">Poster / Kampanye Anti Hoaks (Bab 3)</option>
+                <option value="Analisis Keamanan Password (Bab 4)">Analisis Keamanan Password (Bab 4)</option>
+              </select>
+
+              <label class="block text-sm font-bold mt-3">Tautan / Link Hasil Tugas</label>
+              <input id="tugas-link" type="url" required class="w-full border rounded-xl p-3 mt-1" placeholder="https://drive.google.com/... atau https://scratch.mit.edu/...">
+
+              <label class="block text-sm font-bold mt-3">Catatan Tambahan untuk Guru (Opsional)</label>
+              <textarea id="tugas-notes" class="w-full border rounded-xl p-3 mt-1" rows="2" placeholder="Tuliskan kendala atau penjelasan singkat karya Anda..."></textarea>
+
+              <button type="submit" class="mt-4 w-full bg-teal-700 text-white font-bold py-3 rounded-xl hover:bg-teal-800">Kirim Tugas Praktik</button>
+            </form>
+
+            <div class="card">
+              <h3 class="font-extrabold text-lg text-slate-900 border-b pb-2 mb-3">Riwayat Pengumpulan Tugas Saya</h3>
+              <div id="student-tugas-history" class="space-y-3">
+                <p class="text-sm text-slate-500">Memuat riwayat pengumpulan...</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FITUR LATIHAN SOAL (TKA) (SISTEM PROCTORING & KAMERA) -->
+        <section id="module-simulasi" class="module-view mt-6">
+          <div class="card border-l-4 border-amber-500">
+            <div class="flex justify-between items-center flex-wrap gap-3">
+              <div>
+                <h2 class="text-2xl font-extrabold text-slate-900" id="simulasi-heading">Latihan Soal (TKA)</h2>
+                <p class="mt-1 text-slate-600 text-sm">Tes Kemampuan Akademik Informatika Kelas IX (40 Pilihan Ganda &amp; 10 Essay) dengan sistem pengawasan kamera depan.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <video id="simulasi-webcam" autoplay playsinline muted class="hidden w-24 h-16 rounded-lg border-2 border-amber-500 bg-black object-cover"></video>
+                <div id="quiz-timer-box" class="hidden bg-amber-100 border border-amber-300 rounded-xl px-4 py-2 font-mono font-bold text-amber-900 text-base">
+                  Sisa Waktu: <span id="quiz-timer">120:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="quiz-start-banner" class="card mt-6 text-center py-8">
+            <i data-lucide="shield-alert" class="w-12 h-12 text-amber-500 mx-auto mb-2"></i>
+            <h3 class="text-xl font-extrabold text-slate-900">Pilih Paket Latihan Soal (TKA)</h3>
+            <p class="text-slate-600 max-w-lg mx-auto mt-1 text-sm">Sebelum memulai, pastikan izin Kamera Depan diberikan. Sistem akan mengunci otomatis jika Anda berpindah tab, meminimalkan layar, atau mengambil screenshot.</p>
+            
+            <div class="max-w-lg mx-auto mt-4 text-left">
+              <label class="block text-sm font-bold text-slate-700">Paket Latihan Soal (TKA) yang Diikuti:</label>
+              <select id="simulasi-target-select" class="w-full border rounded-xl p-3 mt-1 font-bold bg-white">
+                <option value="Paket Lengkap TKA Informatika (40 PG & 10 Essay)">Paket Lengkap TKA Informatika (40 PG & 10 Essay • 120 Menit)</option>
+                <option value="TKA Bagian I: Pilihan Ganda Lengkap (Soal 1 - 40)">TKA Bagian I: Pilihan Ganda Lengkap (Soal 1 - 40 • 90 Menit)</option>
+                <option value="TKA Stimulus 1: Alur Logika Mesin Kasir E-Kantin (Soal 1 - 5)">TKA Stimulus 1: Alur Logika Mesin Kasir E-Kantin (Soal 1 - 5)</option>
+                <option value="TKA Stimulus 2: Pengolahan Data Nilai Spreadsheet (Soal 6 - 15)">TKA Stimulus 2: Pengolahan Data Nilai Spreadsheet (Soal 6 - 15)</option>
+                <option value="TKA Stimulus 3: Pemrograman Scratch Game Bawah Laut (Soal 16 - 25)">TKA Stimulus 3: Pemrograman Scratch Game Bawah Laut (Soal 16 - 25)</option>
+                <option value="TKA Stimulus 4: Berpikir Komputasional & Struktur Data (Soal 26 - 40)">TKA Stimulus 4: Berpikir Komputasional & Struktur Data (Soal 26 - 40)</option>
+                <option value="TKA Bagian II: Uraian / Essay Lengkap (Soal 1 - 10)">TKA Bagian II: Uraian / Essay Lengkap (Soal 1 - 10)</option>
+              </select>
+            </div>
+
+            <div id="tka-cooldown-banner" class="hidden max-w-lg mx-auto mt-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold leading-relaxed">
+              Paket soal ini sudah Anda kerjakan. Anda baru dapat menjawab kembali dalam waktu: <span id="tka-cooldown-timer" class="underline font-extrabold">24 jam 0 menit</span>.
+              <span class="block mt-1.5 text-rose-700 font-normal">Setelah melewati 24 jam, sistem akan otomatis menyajikan soal duplikat dengan nilai angka &amp; nama baru serta mengacak urutan soal dan pilihan jawaban.</span>
+            </div>
+
+            <button id="btn-start-quiz" type="button" class="mt-6 bg-amber-500 text-white font-bold px-6 py-3 rounded-xl text-base hover:bg-amber-600 shadow-md">
+              Izinkan Kamera &amp; Mulai Latihan Soal (TKA)
+            </button>
+          </div>
+
+          <!-- Lembar Soal Latihan Soal (TKA) -->
+          <form id="quiz-form" class="card mt-6 hidden space-y-6">
+            <div class="border-b pb-3 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 id="current-simulasi-title" class="font-extrabold text-lg text-amber-900">Latihan Soal (TKA)</h3>
+                <p id="current-simulasi-variant-badge" class="text-xs font-bold text-emerald-700 mt-0.5">Paket Varian #1 • Urutan Standar</p>
+              </div>
+              <span class="text-xs bg-amber-100 text-amber-900 font-bold px-3 py-1 rounded-full">Model: PG Tunggal, PG Kompleks, Tabel Benar/Salah &amp; Essay</span>
+            </div>
+            
+            <div id="simulasi-questions-container" class="space-y-6"></div>
+
+            <button type="submit" class="w-full bg-amber-500 text-white font-bold py-3 rounded-xl hover:bg-amber-600 text-lg shadow-md">
+              Kirim Jawaban Latihan Soal (TKA)
+            </button>
+          </form>
+
+          <!-- Tampilan Hasil Latihan Soal (TKA) -->
+          <div id="quiz-result-box" class="card mt-6 hidden py-8">
+            <div class="text-center">
+              <i data-lucide="award" class="w-16 h-16 text-amber-500 mx-auto mb-2"></i>
+              <h3 class="text-2xl font-extrabold text-slate-900">Latihan Soal (TKA) Selesai!</h3>
+              <p class="text-slate-600 mt-1">Nilai Pilihan Ganda dan jawaban Essay kamu telah otomatis tersimpan ke data Guru.</p>
+              <div class="mt-4 text-4xl font-extrabold text-amber-600" id="quiz-score-display">0 / 100</div>
+              <p id="quiz-score-detail" class="text-sm font-bold text-slate-600 mt-2"></p>
+            </div>
+
+            <!-- Kunci Jawaban & Pembahasan TKA -->
+            <div id="tka-review-container" class="mt-8 pt-6 border-t space-y-4 text-left"></div>
+          </div>
+        </section>
+
+        <!-- FORUM DISKUSI PEMBELAJARAN -->
+        <section class="mt-10 border-t pt-8">
+          <div class="card bg-sky-50/50 border-sky-100">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="p-2.5 rounded-xl bg-sky-100 text-sky-800">
+                <i data-lucide="messages-square" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Forum Diskusi Pembelajaran</h2>
+                <p class="text-sm text-slate-600">Punya pertanyaan tentang materi atau tugas? Tanyakan di sini agar bisa dijawab guru dan teman-teman!</p>
+              </div>
+            </div>
+
+            <form id="forum-form" class="mt-3">
+              <textarea id="forum-message-input" required class="w-full border rounded-xl p-3 bg-white" rows="2" placeholder="Tuliskan pertanyaan atau tanggapanmu di sini..."></textarea>
+              
+              <!-- Toolbar Pilihan Emoticon Pertanyaan -->
+              <div class="mt-2 flex flex-wrap items-center gap-1.5 bg-white border border-sky-100 rounded-xl px-3 py-2">
+                <span class="text-xs font-bold text-slate-500 mr-1">Emoticon:</span>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="😊" title="Senyum">😊</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="😂" title="Tertawa">😂</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🤔" title="Berpikir">🤔</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="❓" title="Bertanya">❓</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="💡" title="Ide">💡</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="👍" title="Setuju">👍</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="👏" title="Apresiasi">👏</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🙌" title="Semangat">🙌</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🙏" title="Terima kasih">🙏</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="😅" title="Canggung">😅</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🔥" title="Keren">🔥</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🎉" title="Selamat">🎉</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="💻" title="Komputer">💻</button>
+                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="📊" title="Data">📊</button>
+              </div>
+
+              <button type="submit" class="mt-3 bg-sky-700 text-white font-bold px-5 py-2.5 rounded-xl hover:bg-sky-800 flex items-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i> Kirim Pertanyaan
+              </button>
+            </form>
+
+            <div id="forum-posts-container" class="mt-6 space-y-3">
+              <p class="text-sm text-slate-500">Memuat diskusi...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Materi & Video Tambahan -->
+        <section class="mt-10 border-t pt-8">
+          <h2 class="text-2xl font-extrabold text-slate-900">Materi dan Video Tambahan Dari Guru</h2>
+          <div id="student-material-list" class="mt-4 grid lg:grid-cols-2 gap-4"></div>
+          <div id="student-video-list" class="mt-4 grid lg:grid-cols-2 gap-4"></div>
+        </section>
+      </section>
+
+      <!-- MODE GURU -->
+      <section id="teacher-mode" class="mode-panel">
+        <div class="card teacher-card border-l-4 border-violet-600">
+          <h2 class="text-2xl font-extrabold text-slate-900">Panel Kelola Pembelajaran (Mode Guru)</h2>
+          <p class="mt-1 text-slate-600">Kelola hasil Latihan Soal (TKA), nilai tugas praktik, materi, video, rekap absen, dan ekspor data.</p>
+        </div>
+
+        <nav class="mt-6 flex flex-wrap gap-2">
+          <button type="button" class="teacher-tab active rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="rekap-absen">Rekap Absen</button>
+          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="rekap-ulangan">Nilai Latihan Soal (TKA)</button>
+          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="rekap-tugas">Penilaian Tugas Praktik</button>
+          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="rekap-siswa">Refleksi Siswa</button>
+          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="konfirmasi-siswa">Konfirmasi Nilai Siswa</button>
+          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="export-data">Ekspor Data</button>
+          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="add-material">Tambah Materi</button>
+          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="add-video">Tambah Video</button>
+        </nav>
+
+        <!-- Tab Rekap Absen Harian -->
+        <section id="rekap-absen" class="teacher-tab-panel active mt-6">
+          <div class="card">
+            <h3 class="font-extrabold text-lg mb-4">Daftar Kehadiran / Absen Siswa</h3>
+            <div id="rekap-absen-container" class="space-y-3">
+              <p class="text-sm text-slate-500">Memuat data absen harian siswa...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab Rekap Nilai Latihan Soal (TKA) -->
+        <section id="rekap-ulangan" class="teacher-tab-panel mt-6">
+          <div class="card">
+            <h3 class="font-extrabold text-lg mb-4">Rekap Hasil Nilai Latihan Soal (TKA) Siswa</h3>
+            <div id="rekap-ulangan-container" class="space-y-3">
+              <p class="text-sm text-slate-500">Memuat data nilai Latihan Soal (TKA)...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab Panel Penilaian Tugas Praktik -->
+        <section id="rekap-tugas" class="teacher-tab-panel mt-6">
+          <div class="card">
+            <h3 class="font-extrabold text-lg mb-4">Daftar Pengumpulan Tugas Praktik &amp; Form Penilaian</h3>
+            <div id="rekap-tugas-container" class="space-y-4">
+              <p class="text-sm text-slate-500">Memuat kiriman tugas praktik siswa...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab Rekap Siswa Refleksi -->
+        <section id="rekap-siswa" class="teacher-tab-panel mt-6">
+          <div class="card">
+            <h3 class="font-extrabold text-lg mb-4">Daftar Kiriman Refleksi Siswa</h3>
+            <div id="rekap-siswa-container" class="space-y-3">
+              <p class="text-sm text-slate-500">Memuat data jawaban siswa...</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="konfirmasi-siswa" class="teacher-tab-panel mt-6"><div class="card"><h3 class="font-extrabold text-lg mb-1">Konfirmasi Nilai &amp; Akun Siswa</h3><p class="text-sm text-slate-600 mb-3">Progres siswa hanya bertambah jika nilai bab ≥ 70 dan sudah Anda konfirmasi.</p><div id="kf-list" style="overflow-x:auto">Memuat…</div></div></section>
+        <!-- Tab Fitur Ekspor Data -->
+        <section id="export-data" class="teacher-tab-panel mt-6">
+          <div class="card">
+            <h3 class="font-extrabold text-lg mb-2">Ekspor Rekapitulasi Data (Microsoft Excel .xlsx)</h3>
+            <p class="text-sm text-slate-600 mb-5">Unduh data kehadiran, nilai Latihan Soal (TKA), pengumpulan tugas, dan jawaban siswa ke format Microsoft Excel (.xlsx) yang sudah tertata rapi.</p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 border rounded-xl bg-slate-50 text-center">
+                <i data-lucide="file-spreadsheet" class="w-8 h-8 text-emerald-600 mx-auto mb-2"></i>
+                <h4 class="font-bold text-slate-900 mb-1">Data Absen Harian</h4>
+                <button id="btn-export-absen" class="mt-2 w-full bg-emerald-700 text-white font-bold py-2 px-3 rounded-lg text-xs hover:bg-emerald-800">Unduh Excel Absen (.xlsx)</button>
+              </div>
+
+              <div class="p-4 border rounded-xl bg-slate-50 text-center">
+                <i data-lucide="award" class="w-8 h-8 text-amber-600 mx-auto mb-2"></i>
+                <h4 class="font-bold text-slate-900 mb-1">Nilai Latihan Soal (TKA)</h4>
+                <button id="btn-export-ulangan" class="mt-2 w-full bg-amber-600 text-white font-bold py-2 px-3 rounded-lg text-xs hover:bg-amber-700">Unduh Excel Nilai TKA (.xlsx)</button>
+              </div>
+
+              <div class="p-4 border rounded-xl bg-slate-50 text-center">
+                <i data-lucide="file-up" class="w-8 h-8 text-teal-600 mx-auto mb-2"></i>
+                <h4 class="font-bold text-slate-900 mb-1">Data Tugas Praktik</h4>
+                <button id="btn-export-tugas" class="mt-2 w-full bg-teal-700 text-white font-bold py-2 px-3 rounded-lg text-xs hover:bg-teal-800">Unduh Excel Tugas (.xlsx)</button>
+              </div>
+
+              <div class="p-4 border rounded-xl bg-slate-50 text-center">
+                <i data-lucide="file-check" class="w-8 h-8 text-sky-600 mx-auto mb-2"></i>
+                <h4 class="font-bold text-slate-900 mb-1">Data Refleksi Siswa</h4>
+                <button id="btn-export-jawaban" class="mt-2 w-full bg-sky-700 text-white font-bold py-2 px-3 rounded-lg text-xs hover:bg-sky-800">Unduh Excel Refleksi (.xlsx)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab Tambah Materi -->
+        <section id="add-material" class="teacher-tab-panel mt-6">
+          <form id="material-form" class="card">
+            <h3 class="font-extrabold text-lg">Form Tambah Materi</h3>
+            <label class="block mt-3 font-bold">Bab Target</label>
+            <select id="material-category" class="w-full border rounded-xl p-3 mt-1">
+              <option value="Umum">Umum / Semua Bab</option>
+              <option value="Bab 1">Bab 1: Penyajian Data</option>
+              <option value="Bab 2">Bab 2: Algoritma Lanjutan</option>
+              <option value="Bab 3">Bab 3: Literasi Digital</option>
+              <option value="Bab 4">Bab 4: Keamanan Digital</option>
+            </select>
+            <label class="block mt-3 font-bold">Judul Materi</label>
+            <input id="material-title" required class="w-full border rounded-xl p-3 mt-1">
+            <label class="block mt-3 font-bold">Deskripsi / Isi Singkat</label>
+            <textarea id="material-description" class="w-full border rounded-xl p-3 mt-1" rows="3" required></textarea>
+            <button type="submit" class="mt-4 bg-violet-700 text-white font-bold px-4 py-3 rounded-xl hover:bg-violet-800">Simpan ke Firebase</button>
+          </form>
+
+          <div class="card mt-6">
+            <h3 class="font-extrabold text-lg mb-4">Daftar Materi Terpasang</h3>
+            <div id="teacher-material-list" class="space-y-3">
+              <p class="text-sm text-slate-500">Memuat data materi...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab Tambah Video -->
+        <section id="add-video" class="teacher-tab-panel mt-6">
+          <form id="video-form" class="card">
+            <h3 class="font-extrabold text-lg">Form Tambah Video</h3>
+            <label class="block mt-3 font-bold">Judul Video</label>
+            <input id="video-title" required class="w-full border rounded-xl p-3 mt-1">
+            <label class="block mt-3 font-bold">URL Link Video (YouTube)</label>
+            <input id="video-url" type="url" required class="w-full border rounded-xl p-3 mt-1" placeholder="https://www.youtube.com/watch?v=...">
+            <button type="submit" class="mt-4 bg-violet-700 text-white font-bold px-4 py-3 rounded-xl hover:bg-violet-800">Simpan Video</button>
+          </form>
+
+          <div class="card mt-6">
+            <h3 class="font-extrabold text-lg mb-4">Daftar Video Terpasang</h3>
+            <div id="teacher-video-list" class="space-y-3">
+              <p class="text-sm text-slate-500">Memuat data video...</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- FOOTER KEPEMILIKAN & IDENTITAS PENGEMBANG -->
+    <footer class="mt-16 border-t border-sky-100 bg-slate-900 text-sky-100 py-10 no-print">
+      <div class="w-full max-w-6xl mx-auto px-5">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+          <div class="space-y-2">
+            <div class="flex items-center justify-center md:justify-start gap-2 text-white font-extrabold text-lg">
+              <i data-lucide="code-2" class="w-5 h-5 text-sky-400"></i>
+              <span>Media Pembelajaran Informatika Kelas 9</span>
+            </div>
+            <p class="text-xs text-slate-400 max-w-md leading-relaxed">
+              Dikembangkan sebagai media pembelajaran interaktif berbasis Kurikulum Merdeka. Hak Cipta & Pengembang Utama oleh <strong class="text-sky-300">Wahyudin Anzatullah</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4 text-xs font-semibold text-slate-300">
+            <div class="flex items-center gap-2 bg-slate-800/90 px-3.5 py-2 rounded-full border border-slate-700">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-emerald-300">Sistem Active & Connected</span>
+            </div>
+            <p>© 2026 <strong class="text-white">Wahyudin Anzatullah</strong>. All Rights Reserved.</p>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <p>Semoga media interaktif ini bermanfaat untuk proses belajar mengajar Informatika.</p>
+          <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-white flex items-center gap-1.5 transition bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-slate-300 border border-slate-700">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i> Ke Atas
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Hak Cipta Khusus Tampilan Cetak (Print Only) -->
+    <div class="hidden print:block text-center text-xs text-slate-600 mt-10 pt-4 border-t">
+      <p>Media Pembelajaran Informatika Kelas 9 — Dibuat & Dikembangkan oleh: <strong>Wahyudin Anzatullah</strong></p>
+    </div>
+
+    <!-- Modal Form Absen -->
+    <div id="student-modal" class="access-overlay hidden">
+      <div class="access-dialog">
+        <h2 class="text-2xl font-extrabold">Absen Harian Siswa</h2>
+        <p class="mt-1 text-sm text-slate-600">Isi nama lengkap dan pilih kelasmu untuk melakukan absen masuk pembelajaran hari ini.</p>
+        <form id="student-identity-form" class="mt-4">
+          <label class="block text-sm font-bold">Nama Lengkap</label>
+          <input id="input-student-name" required class="w-full border rounded-xl p-3 mt-1" placeholder="Contoh: Budi Santoso">
+          
+          <label class="block text-sm font-bold mt-3">Pilih Kelas (9.1 - 9.11)</label>
+          <select id="input-student-class" required class="w-full border rounded-xl p-3 mt-1 bg-white">
+            <option value="">-- Pilih Kelas --</option>
+            <option value="9.1">Kelas 9.1</option>
+            <option value="9.2">Kelas 9.2</option>
+            <option value="9.3">Kelas 9.3</option>
+            <option value="9.4">Kelas 9.4</option>
+            <option value="9.5">Kelas 9.5</option>
+            <option value="9.6">Kelas 9.6</option>
+            <option value="9.7">Kelas 9.7</option>
+            <option value="9.8">Kelas 9.8</option>
+            <option value="9.9">Kelas 9.9</option>
+            <option value="9.10">Kelas 9.10</option>
+            <option value="9.11">Kelas 9.11</option>
+          </select>
+
+          <button type="submit" class="mt-5 w-full bg-sky-700 text-white font-bold py-3 rounded-xl hover:bg-sky-800">Kirim Absen & Masuk</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Overlay NIP Guru Akses Mode Guru -->
+    <div id="access-overlay" class="access-overlay hidden">
+      <div class="access-dialog">
+        <h2 class="text-2xl font-extrabold">Akses Mode Guru</h2>
+        <p class="mt-1 text-sm text-slate-600">Masukkan Password Guru Anda untuk verifikasi masuk ke panel kelola pembelajaran.</p>
+        <form id="access-form" class="mt-4">
+          <input id="access-code" type="password" class="w-full border rounded-xl p-3 font-mono" placeholder="Masukkan Password" required>
+          <p id="access-message" class="text-sm font-bold text-rose-600 mt-2"></p>
+          <div class="mt-4 flex gap-2">
+            <button type="submit" class="bg-violet-700 text-white font-bold px-4 py-2 rounded-xl">Masuk</button>
+            <button id="access-cancel" type="button" class="border px-4 py-2 rounded-xl">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Overlay Terkunci Anti-Kecurangan -->
+    <div id="quiz-lock-overlay" class="access-overlay hidden">
+      <div class="access-dialog border-2 border-rose-500">
+        <div class="text-center">
+          <i data-lucide="lock" class="w-14 h-14 text-rose-600 mx-auto mb-2"></i>
+          <h2 class="text-2xl font-extrabold text-rose-700">Latihan Soal (TKA) Terkunci!</h2>
+          <p id="quiz-lock-reason" class="mt-2 text-sm font-bold text-slate-800 bg-rose-50 p-3 rounded-xl border border-rose-200">
+            Terdeteksi tindakan tidak diizinkan.
+          </p>
+          <p class="mt-3 text-xs text-slate-600">Minta bantuan Guru untuk memasukkan Password pembuka kunci agar Anda dapat melanjutkan.</p>
+        </div>
+
+        <form id="quiz-unlock-form" class="mt-5">
+          <input id="quiz-unlock-pin" type="password" class="w-full border rounded-xl p-3 text-center text-lg font-mono tracking-widest" placeholder="Masukkan Password" required>
+          <p id="quiz-unlock-msg" class="text-xs font-bold text-rose-600 mt-2 text-center"></p>
+          <button type="submit" class="mt-4 w-full bg-rose-600 text-white font-bold py-3 rounded-xl hover:bg-rose-700">Buka Kunci Layar</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 px-4 py-3 text-white shadow-xl"></div>
+  </div>
+
+  <!-- FIREBASE INTEGRATION SCRIPT -->
+  <div id="auth-gate" class="ag-wrap"><div class="ag-card"><div class="ag-brand">🔬<b>Media Pembelajaran Informatika 9</b><small>Masuk atau buat akun untuk mulai belajar</small></div>
+<div class="ag-tabs"><button type="button" data-t="login" class="on">Masuk</button><button type="button" data-t="reg">Buat Akun</button></div>
+<form id="ag-form" autocomplete="off"><div id="ag-reg1" hidden><input id="ag-nama" placeholder="Nama lengkap" maxlength="50"><input id="ag-kelas" placeholder="Kelas (contoh: IX-A)" maxlength="15"></div>
+<input id="ag-user" placeholder="Username (huruf kecil/angka)" maxlength="20"><input id="ag-pass" type="password" placeholder="Kata sandi (min. 6 karakter)"><input id="ag-pass2" type="password" placeholder="Ulangi kata sandi" hidden>
+<p id="ag-msg"></p><button class="ag-btn" id="ag-submit" type="submit">Masuk</button></form><button id="ag-guru" type="button" class="ag-link">Saya Guru →</button></div></div>
+<div id="akun-modal" class="ag-wrap" hidden><div class="ag-card" style="max-width:34rem"><div class="ak-top"><div class="ak-av" id="ak-av"></div><div><b id="ak-nama"></b><small id="ak-sub"></small></div></div>
+<div class="pb-bar"><i id="ak-bar"></i></div><p id="ak-pct" class="ak-pct"></p><table id="ak-tbl" class="ak-tbl"></table>
+<p id="ak-lock" class="ak-lock"></p><fieldset id="ak-edit" disabled><legend>Edit Profil</legend><input id="ak-n" placeholder="Nama" maxlength="50"><input id="ak-k" placeholder="Kelas" maxlength="15"><label class="ak-file">📷 Pilih foto profil<input id="ak-foto" type="file" accept="image/*" hidden></label><button type="button" id="ak-save" class="ag-btn">Simpan Profil</button></fieldset>
+<div class="ak-row"><button type="button" id="ak-out" class="ag-link">Keluar</button><button type="button" id="ak-close" class="ag-btn" style="width:auto">Tutup</button></div></div></div>
+  <script src="script.js"></script>
+</body>
+</html>
