@@ -2550,7 +2550,8 @@ end</div>
           container.innerHTML = "<p class='text-sm text-slate-500'>Belum ada absen harian siswa.</p>";
           return;
         }
-        snap.forEach(docSnap => {
+        const tsOf = (x) => { const t = x.data().timestamp; return t && t.toMillis ? t.toMillis() : (t ? +new Date(t) : 0); };
+        snap.docs.slice().sort((a, b) => tsOf(b) - tsOf(a)).forEach(docSnap => {
           const d = docSnap.data();
           const item = document.createElement("div");
           item.className = "p-4 rounded-xl border bg-slate-50 flex justify-between items-center";
@@ -2912,7 +2913,14 @@ function render(){if(!me)return;const p=prog(me),st=state(me);
  $("ak-nama").textContent=me.nama;$("ak-sub").textContent="@"+me.id+" • Kelas "+me.kelas;$("ak-bar").style.width=p+"%";$("ak-pct").textContent="Progres belajar: "+p+"%";
  $("ak-tbl").innerHTML="<tr><th>Bab</th><th>Status</th></tr>"+st.map(x=>`<tr><td>Bab ${x.i}</td><td>${x.txt}</td></tr>`).join("");
  $("ak-edit").disabled=p<70;$("ak-lock").className="ak-lock"+(p>=70?" ok":"");$("ak-lock").textContent=p>=70?"🔓 Profil terbuka. Kamu boleh mengedit data dan mengunggah foto.":"🔒 Edit profil & foto terbuka setelah progres 70%: nilai Bab 1, 2, 3 masing-masing ≥ 70 dan sudah dikonfirmasi guru."}
-function start(u){unsub&&unsub();unsub=onSnapshot(doc(db,COL,u),s=>{if(!s.exists()){out();return}me={id:u,...s.data()};render();gate()},e=>console.warn(e))}
+let absenKey=null;
+async function autoAbsen(a){
+ const now=new Date(),tgl=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Makassar"}).format(now),key=tgl+"_"+a.id;
+ if(absenKey===key)return;absenKey=key;
+ try{const ref=doc(db,"absen_harian",key),s=await getDoc(ref);if(s.exists())return;
+  await setDoc(ref,{studentName:a.nama,studentClass:a.kelas,username:a.id,tanggal:tgl,timeString:now.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Makassar"})+" WITA",timestamp:now});
+  toast("Absen hari ini tercatat otomatis ✅")}catch(err){absenKey=null;console.warn("Absen otomatis gagal:",err)}}
+function start(u){unsub&&unsub();unsub=onSnapshot(doc(db,COL,u),s=>{if(!s.exists()){out();return}me={id:u,...s.data()};render();gate();autoAbsen(me)},e=>console.warn(e))}
 function out(){unsub&&unsub();unsub=null;me=null;localStorage.removeItem(KEY);gate()}
 function gate(){const t=$("teacher-mode")&&$("teacher-mode").classList.contains("active"),pend=guruPending&&!$("access-overlay").classList.contains("hidden");if(guruPending&&!pend)guruPending=false;$("auth-gate").hidden=!!me||t||pend;$("student-modal").classList.add("hidden")}
 setInterval(gate,400);
@@ -3854,5 +3862,56 @@ const sv=localStorage.getItem(KEY);if(sv)start(sv);gate();
     document.querySelectorAll("video.lesson-video").forEach(function (v) {
       if (v.networkState === 3 || v.error) missing(v);
     });
+  });
+})();
+
+
+/* ===== (4) HEADER MENEMPEL, BANNER & STEPPER BAB 1, 2, 4 ===== */
+(function () {
+  "use strict";
+  const hdr = document.getElementById("app-header");
+  if (hdr) {
+    const setH = () => document.documentElement.style.setProperty("--hdr-h", hdr.offsetHeight + "px");
+    let compact = false;
+    const onScroll = () => {
+      const was = compact;
+      if (!compact && window.scrollY > 80) compact = true;
+      else if (compact && window.scrollY < 20) compact = false;
+      document.body.classList.toggle("hdr-compact", compact);
+      if (was !== compact || !hdr.dataset.ready) { hdr.dataset.ready = "1"; setTimeout(setH, 280); }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", setH);
+    if (window.ResizeObserver) new ResizeObserver(setH).observe(hdr);
+    setH(); onScroll();
+  }
+
+  document.querySelectorAll(".bab-banner").forEach((banner) => {
+    const mod = banner.closest(".module-view");
+    const btns = [...mod.querySelectorAll(".bab-stepper .subchapter-button")];
+    if (!btns.length) return;
+
+    const footer = document.createElement("div");
+    footer.className = "bab-footer no-print";
+    footer.innerHTML = '<button type="button" class="bab-prev">← Sebelumnya</button><button type="button" class="bab-next primary">Berikutnya →</button>';
+    mod.appendChild(footer);
+    const prev = footer.querySelector(".bab-prev"), next = footer.querySelector(".bab-next");
+
+    const idx = () => Math.max(0, btns.findIndex((b) => b.classList.contains("active")));
+    const refresh = () => {
+      const i = idx();
+      btns[i].classList.add("visited");
+      const done = btns.filter((b) => b.classList.contains("visited")).length;
+      const pct = Math.round((done / btns.length) * 100);
+      banner.querySelector(".bab-progress-text").textContent = pct + "%";
+      banner.querySelector(".bab-progress-fill").style.width = pct + "%";
+      prev.disabled = i === 0; next.disabled = i === btns.length - 1;
+      const nm = (localStorage.getItem("student_name") || "").trim();
+      banner.querySelector(".bab-student").textContent = nm || "Siswa Kelas IX";
+    };
+    btns.forEach((b) => b.addEventListener("click", () => setTimeout(refresh, 0)));
+    const go = (d) => { const t = btns[idx() + d]; if (t) { t.click(); banner.scrollIntoView({ behavior: "smooth", block: "start" }); } };
+    prev.onclick = () => go(-1); next.onclick = () => go(1);
+    refresh(); setInterval(refresh, 2000);
   });
 })();
