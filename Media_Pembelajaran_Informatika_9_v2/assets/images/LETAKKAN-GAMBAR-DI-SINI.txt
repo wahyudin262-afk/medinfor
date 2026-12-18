@@ -1,0 +1,3 @@
+Letakkan gambar (.png / .jpg / .svg) di folder ini.
+Contoh pemakaian di index.html:
+<img src="assets/images/NAMA.png" alt="Deskripsi">

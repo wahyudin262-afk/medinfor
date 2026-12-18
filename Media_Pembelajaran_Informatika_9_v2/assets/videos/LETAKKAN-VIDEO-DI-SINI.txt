@@ -1,0 +1,7 @@
+Letakkan video .mp4 di folder ini dengan nama:
+bab1-penyajian-data.mp4
+bab2-algoritma-lanjutan.mp4
+bab3-tp1-dapur-data.mp4
+bab3-tp2-troubleshooting.mp4
+bab3-tp3-digital-mindfulness.mp4
+bab4-keamanan-digital.mp4
