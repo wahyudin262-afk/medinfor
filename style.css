@@ -1444,55 +1444,326 @@ header.dot-grid h1{color:#fff!important}header.dot-grid>div>div>div>div>p,header
 .card{transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-2px)}
 .ag-toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:200;background:#0f2544;color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-weight:700;animation:rise .25s}
 
-
-/* ===== HEADER ATAS MENEMPEL (STICKY) + MODE RINGKAS SAAT SCROLL ===== */
-html{scroll-padding-top:170px}
-header#app-header{position:sticky;top:0;z-index:60;transition:box-shadow .25s ease}
-header#app-header>div{transition:padding .25s ease}
-header#app-header h1{transition:font-size .25s ease,margin .25s ease}
-body.hdr-compact header#app-header>div{padding-top:.55rem!important;padding-bottom:.55rem!important}
-body.hdr-compact header#app-header h1{font-size:1.05rem;margin-top:0!important}
-body.hdr-compact header#app-header .hdr-badge,
-body.hdr-compact header#app-header .hdr-desc,
-body.hdr-compact header#app-header .hdr-aside{display:none!important}
-body.hdr-compact header#app-header>div>div:last-child{margin-top:.5rem!important}
-body.hdr-compact header#app-header .role-button,
-body.hdr-compact header#app-header #btn-akun,
-body.hdr-compact header#app-header #btn-print-summary{padding-top:.4rem;padding-bottom:.4rem;font-size:.85rem}
-body.hdr-compact header#app-header{box-shadow:0 6px 18px rgba(15,37,68,.28)!important}
-@media (min-width:768px){
-  nav[aria-label="Navigasi Bab"]{position:sticky;top:var(--hdr-h,0px);z-index:55;background:#f8fafc;padding:.6rem 0;margin-top:.75rem!important;border-bottom:1px solid #e2e8f0}
+/* ==========================================================================
+   UI TERPADU v2 — satu sistem desain untuk Mode Siswa, Mode Guru, Bab 3,
+   gerbang login, dan modal. Blok ini sengaja di paling akhir agar menjadi
+   sumber kebenaran visual (menimpa gaya lama yang saling berbeda).
+   ========================================================================== */
+:root{
+  --bg:#f4f7fb; --surface:#fff; --ink:#0f2544; --text:#1e293b; --muted:#5b6b82;
+  --line:#e2e8f0; --line-strong:#cbd5e1;
+  --brand:#0f2544; --brand-2:#1b365d; --accent:#0d9488; --accent-d:#0f766e; --accent-l:#f0fdfa;
+  --guru:#6d4bc3; --guru-d:#5b3cab; --guru-l:#f3effc;
+  --warn:#d97706; --warn-l:#fffbeb; --danger:#dc2626; --ok:#16a34a; --ok-l:#f0fdf4;
+  --r-sm:10px; --r-md:14px; --r-lg:20px;
+  --sh-1:0 1px 3px rgba(15,37,68,.08); --sh-2:0 8px 24px rgba(15,37,68,.08); --sh-3:0 20px 50px rgba(15,37,68,.25);
+  --appbar-h:64px;
+  --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media print{header#app-header{position:static!important}nav[aria-label="Navigasi Bab"]{position:static!important}}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--appbar-h) + 72px)}
+body{font-family:var(--font)!important;background:var(--bg)!important;color:var(--text);user-select:text;-webkit-font-smoothing:antialiased}
+#module-simulasi{user-select:none}
+.app-shell{background:var(--bg)}
+h1,h2,h3,h4{color:var(--ink);letter-spacing:-.01em}
+.digilab,.digilab *{font-family:inherit}
+.code-note,.codebox,.font-mono{font-family:var(--mono)!important}
 
-/* ===== BAB 1, 2, 4: TAMPILAN SAMA DENGAN BAB 3 ===== */
-.bab-banner{background:linear-gradient(135deg,#0f2544,#1b365d);color:#fff;border-radius:16px;padding:1rem 1.25rem;box-shadow:0 8px 20px rgba(15,37,68,.08)}
-.bab-banner-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
-.bab-brand{display:flex;align-items:center;gap:.75rem}
-.bab-icon{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
-.bab-title{font-size:1.2rem;font-weight:800;line-height:1.25;color:#fff;margin:0}
-.bab-sub{font-size:.85rem;color:#cbd5e1;margin:0}
-.bab-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
-.bab-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:.45rem .8rem;border-radius:999px;font-size:.88rem}
-.bab-progress{min-width:150px}
-.bab-progress-label{font-size:.8rem;color:#e2e8f0;margin-bottom:.2rem}
-.bab-progress-track{height:8px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden}
-.bab-progress-fill{height:100%;background:#2dd4bf;transition:width .35s ease}
-.bab-lead{margin:.85rem 0 0;color:#e2e8f0;font-size:.95rem;line-height:1.55;max-width:60rem}
+/* ---------- aksesibilitas ---------- */
+.skip-link{position:absolute;left:-999px;top:8px;z-index:300;background:#fff;color:var(--ink);padding:.6rem 1rem;border-radius:var(--r-sm);font-weight:700;box-shadow:var(--sh-2)}
+.skip-link:focus{left:8px}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:3px solid rgba(13,148,136,.55);outline-offset:2px;border-radius:8px}
+button{font-family:inherit}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-.bab-stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin-top:.75rem;background:#fff;border:1px solid #cbd5e1;border-radius:16px;padding:.65rem}
-.bab-stepper .subchapter-button.step-btn{min-height:48px;display:flex;align-items:center;justify-content:center;gap:.5rem;background:#f1f5f9;border:2px solid transparent;border-radius:10px!important;padding:.45rem .65rem;font-size:.95rem;font-weight:600;color:#475569;cursor:pointer;transition:all .2s ease;text-align:left}
-.bab-stepper .subchapter-button.step-btn:hover{background:#e2e8f0;color:#1b365d;border-color:transparent}
-.bab-stepper .subchapter-button.step-btn.active{background:#f0fdfa;border-color:#0d9488;color:#0f766e}
-.bab-stepper .subchapter-button.step-btn.visited:not(.active){background:#eff6ff;color:#2c5282}
-.bab-stepper .step-num{width:26px;height:26px;border-radius:50%;background:#cbd5e1;color:#1e293b;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;flex:none}
-.bab-stepper .step-btn.active .step-num{background:#0d9488;color:#fff}
-.bab-stepper .step-btn.visited:not(.active) .step-num{background:#2c5282;color:#fff}
+/* ---------- APP BAR ---------- */
+.appbar{position:sticky;top:0;z-index:60;background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 4px 18px rgba(15,37,68,.28)}
+.appbar-in{max-width:72rem;margin:0 auto;padding:.55rem 1.25rem;min-height:var(--appbar-h);display:flex;align-items:center;gap:1rem}
+.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:#fff;min-width:0;flex:1}
+.brand img{border-radius:10px;background:rgba(255,255,255,.1);flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-text b{font-size:1.05rem;font-weight:800}
+.brand-text small{font-size:.74rem;color:#b6c4d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-switch{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.mode-switch .role-button{display:inline-flex;align-items:center;gap:.4rem;border:0!important;border-radius:999px;padding:.5rem 1.05rem;min-height:40px;font-weight:700;font-size:.9rem;background:transparent!important;color:#dbe5f3!important;transition:background .2s,color .2s}
+.mode-switch .role-button:hover{background:rgba(255,255,255,.12)!important}
+.mode-switch .role-button.active-student{background:#fff!important;color:var(--brand)!important}
+.mode-switch .role-button.active-teacher{background:var(--guru)!important;color:#fff!important}
+.appbar-actions{display:flex;align-items:center;gap:.5rem}
+.chip-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .8rem .3rem .3rem;min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-weight:700;cursor:pointer;max-width:12rem}
+.chip-btn:hover{background:rgba(255,255,255,.2)}
+.chip-av{width:30px;height:30px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:800;font-size:.85rem;overflow:hidden;flex:none}
+.chip-av img{width:100%;height:100%;object-fit:cover}
+.chip-name{font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.icon-btn:hover{background:rgba(255,255,255,.2)}
+body[data-mode="teacher"] .appbar{background:linear-gradient(135deg,#2e1f63,var(--guru-d))}
+body[data-mode="teacher"] #btn-print-summary{display:none}
 
-.bab-footer{display:flex;justify-content:space-between;gap:.75rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #cbd5e1}
-.bab-footer button{border-radius:12px;padding:.65rem 1.1rem;font-weight:700;border:2px solid #0f2544;background:#fff;color:#0f2544;cursor:pointer;transition:all .2s ease}
-.bab-footer button.primary{background:#0d9488;border-color:#0d9488;color:#fff}
-.bab-footer button:hover:not(:disabled){filter:brightness(.95);transform:translateY(-1px)}
-.bab-footer button:disabled{opacity:.4;cursor:not-allowed}
-@media (max-width:640px){.bab-stepper{grid-template-columns:repeat(2,1fr)}.bab-title{font-size:1.05rem}}
-@media print{.bab-footer,.bab-stepper{display:none!important}}
+/* ---------- Komponen umum ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1);padding:1.25rem}
+.card:hover{transform:none}
+.student-card{border-left:5px solid var(--accent)}
+.teacher-card{border-left:5px solid var(--guru)}
+.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-d)}
+.eyebrow-guru{color:var(--guru)}
+.btn-ghost{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:.45rem .9rem;border-radius:var(--r-sm);border:1.5px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:700;font-size:.85rem;cursor:pointer}
+.btn-ghost:hover{background:#f1f5f9}
+.btn-ghost-dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#e2e8f0}
+.btn-ghost-dark:hover{background:rgba(255,255,255,.16)}
+.link-btn{background:none;border:0;color:var(--accent-d);font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 .2rem}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{font-family:inherit}
+#student-mode .card :is(input[type=text],input[type=url],input[type=number],input[type=search],select,textarea),
+#teacher-mode :is(input[type=text],input[type=url],input[type=number],select,textarea){border:1.5px solid var(--line-strong);border-radius:var(--r-sm);background:#fff;transition:border-color .15s,box-shadow .15s}
+#student-mode .card :is(input,select,textarea):focus,#teacher-mode :is(input,select,textarea):focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,148,136,.18);outline:0}
+.toast{z-index:400}
+
+/* ---------- DASBOR SISWA ---------- */
+.dash{display:grid;grid-template-columns:1fr auto;grid-template-areas:"main ring" "path path";gap:1rem 1.5rem;padding:1.4rem;margin-bottom:1rem;border-radius:var(--r-lg);color:#fff;background:linear-gradient(135deg,var(--brand) 0%,#14506b 60%,var(--accent) 130%);box-shadow:var(--sh-2)}
+.dash-main{grid-area:main;min-width:0}.dash-ring{grid-area:ring;display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center}.dash-path{grid-area:path}
+.dash .eyebrow{color:#7ee7da}.dash-title{font-size:1.65rem;font-weight:800;color:#fff;margin-top:.25rem}
+.dash-sub{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.35rem;color:#cfe0f1;font-size:.92rem}
+.dash .link-btn{color:#7ee7da}
+.dash-progress{margin-top:.9rem;max-width:26rem}.dash-progress-row{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;color:#cfe0f1;margin-bottom:.3rem}
+.dash .progress-bar-bg{background:rgba(255,255,255,.2)}.dash .progress-bar-fill{background:linear-gradient(90deg,#7ee7da,#38bdf8)}
+.badge-ok{display:inline-flex;align-items:center;gap:.4rem;margin-top:.7rem;padding:.3rem .75rem;border-radius:999px;background:rgba(126,231,218,.18);color:#bff7ef;font-size:.8rem;font-weight:800}
+.badge-ok.hidden{display:none!important}
+.dash-ring small{font-size:.72rem;font-weight:700;color:#cfe0f1}
+.pb-ring{position:relative;width:84px;height:84px;font-size:1.15rem;color:#fff;background:conic-gradient(#7ee7da 0%,rgba(255,255,255,.2) 0)}
+.pb-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#14506b;z-index:-1}
+.pb-ring{isolation:isolate}
+.dash-hint{font-size:.82rem;color:#cfe0f1;margin-bottom:.6rem}
+.dash .pb-nodes{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.dash .pb-node{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);color:#fff;min-height:64px}
+.dash .pb-node small{display:block;color:#cfe0f1;margin-top:2px;font-size:.75rem}
+.dash .pb-node:hover{background:rgba(255,255,255,.18);border-color:#7ee7da;box-shadow:none}
+.dash .pb-node.done{background:rgba(126,231,218,.2);border-color:#7ee7da}
+@media(max-width:640px){.dash{grid-template-columns:1fr;grid-template-areas:"main" "ring" "path";padding:1.1rem}.dash-ring{flex-direction:row;justify-content:flex-start;gap:.75rem}.dash-title{font-size:1.35rem}}
+
+/* ---------- NAVIGASI BAB (sticky) ---------- */
+.chapter-bar{position:sticky;top:var(--appbar-h);z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:0 -.25rem 1.25rem;padding:.6rem .25rem;background:rgba(244,247,251,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.chapter-nav{display:flex;gap:.4rem;overflow-x:auto;flex:1 1 34rem;scrollbar-width:none;padding:2px}
+.chapter-nav::-webkit-scrollbar{display:none}
+.chapter-sep{flex:none;width:1px;background:var(--line-strong);margin:.3rem .25rem}
+.chapter-nav .module-button{flex:none;display:inline-flex;align-items:center;gap:.5rem;min-height:42px;padding:.4rem .95rem .4rem .45rem;border-radius:999px!important;border:1.5px solid var(--line-strong)!important;background:#fff!important;color:var(--brand)!important;font-weight:700;font-size:.88rem;white-space:nowrap;transition:.15s}
+.chapter-nav .module-button .mb-num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--brand);font-weight:800;font-size:.78rem}
+.chapter-nav .module-button.mb-tool{padding-left:.9rem}
+.chapter-nav .module-button:hover{border-color:var(--accent)!important;background:var(--accent-l)!important}
+.chapter-nav .module-button.active{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important;box-shadow:var(--sh-2)}
+.chapter-nav .module-button.active .mb-num{background:var(--accent);color:#fff}
+.chapter-nav .mb-tka.active{background:var(--warn)!important;border-color:var(--warn)!important}
+.search-box{display:flex;align-items:center;gap:.5rem;flex:0 1 14rem;min-height:42px;padding:0 .9rem;border-radius:999px;border:1.5px solid var(--line-strong);background:#fff;color:var(--muted)}
+.search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,148,136,.18)}
+.search-box input{width:100%;border:0;background:transparent;outline:0!important;box-shadow:none!important;font-size:.88rem;color:var(--text)}
+.subchapter-button{display:inline-flex;align-items:center;min-height:40px;border-radius:999px!important;border:1.5px solid var(--line-strong)!important;background:#fff;color:var(--muted);font-weight:600}
+.subchapter-button:hover{border-color:var(--accent)!important;color:var(--accent-d);background:var(--accent-l)}
+.subchapter-button.active{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+nav[aria-label^="Subbab"],nav[aria-label="Navigasi Tahapan Belajar"]{overflow-x:auto}
+
+/* ---------- MODE GURU ---------- */
+.t-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.3rem 1.4rem;border-radius:var(--r-lg);background:linear-gradient(135deg,#fff,var(--guru-l));border:1px solid #ddd3f5;box-shadow:var(--sh-1)}
+.t-head .dash-title{color:var(--ink);font-size:1.55rem}.t-sub{margin-top:.25rem;color:var(--muted);font-size:.92rem;max-width:42rem}
+.t-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin:1rem 0}
+.stat{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "i l";align-items:center;column-gap:.75rem;padding:.85rem 1rem;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1)}
+.stat svg{grid-area:i;width:40px;height:40px;padding:9px;border-radius:12px;background:var(--guru-l);color:var(--guru)}
+.stat b{grid-area:n;font-size:1.5rem;line-height:1.1;color:var(--ink)}.stat span{grid-area:l;font-size:.76rem;font-weight:600;color:var(--muted)}
+.stat-warn svg{background:var(--warn-l);color:var(--warn)}
+.t-layout{display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:1.25rem;align-items:start}
+.t-side{position:sticky;top:calc(var(--appbar-h) + 12px)}
+.t-nav{display:flex;flex-direction:column;gap:.2rem;padding:.7rem;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1)}
+.t-group{margin:.6rem .6rem .25rem;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.t-group:first-child{margin-top:.2rem}
+.t-nav .teacher-tab{display:flex;align-items:center;gap:.6rem;width:100%;min-height:42px;padding:.5rem .7rem;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text);font-weight:600;font-size:.88rem;text-align:left}
+.t-nav .teacher-tab span{flex:1}
+.t-nav .teacher-tab:hover{background:var(--guru-l);color:var(--guru-d)}
+.t-nav .teacher-tab.active{background:var(--guru);color:#fff}
+.t-nav .teacher-tab em{font-style:normal;min-width:1.5rem;padding:.05rem .45rem;border-radius:999px;background:var(--line);color:var(--ink);font-size:.72rem;font-weight:800;text-align:center}
+.t-nav .teacher-tab em:empty{display:none}
+.t-nav .teacher-tab em.warn{background:var(--warn);color:#fff}
+.t-nav .teacher-tab.active em{background:rgba(255,255,255,.25);color:#fff}
+.t-content .card>h3{font-size:1.1rem}
+@media(max-width:900px){
+  .t-layout{grid-template-columns:minmax(0,1fr)}.t-side{position:static;min-width:0}
+  .t-nav{flex-direction:row;overflow-x:auto;gap:.35rem;padding:.5rem;scrollbar-width:none}.t-nav::-webkit-scrollbar{display:none}
+  .t-group{display:none}.t-nav .teacher-tab{flex:none;width:auto;white-space:nowrap}
+}
+/* baris data guru (dipakai oleh daftar absen, nilai, tugas, refleksi, materi, video) */
+.t-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:var(--r-md);background:#fff;transition:border-color .15s,box-shadow .15s}
+.t-row:hover{border-color:#c4b5ee;box-shadow:var(--sh-1)}
+.t-row.col{flex-direction:column;align-items:stretch}
+.t-name{font-weight:800;color:var(--ink)}
+.t-meta{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+.pill{display:inline-block;margin-left:.35rem;padding:.1rem .55rem;border-radius:999px;font-size:.72rem;font-weight:800;vertical-align:middle}
+.pill-green{background:#dcfce7;color:#166534}.pill-amber{background:#fef3c7;color:#92400e}.pill-sky{background:#e0f2fe;color:#075985}.pill-violet{background:#ede9fe;color:#5b21b6}
+.btn-danger-text{background:none;border:0;color:var(--danger);font-weight:700;font-size:.8rem;cursor:pointer;padding:.35rem .6rem;border-radius:8px}
+.btn-danger-text:hover{background:#fef2f2}
+.score{font-size:1.25rem;font-weight:800}.score.ok{color:var(--ok)}.score.low{color:var(--danger)}
+.t-empty{padding:1.5rem;text-align:center;color:var(--muted);font-size:.9rem;border:1.5px dashed var(--line-strong);border-radius:var(--r-md);background:#fafcff}
+.t-content .ak-tbl{font-size:.88rem;background:#fff}
+.t-content .ak-tbl th{background:#f8fafc;color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.t-content .ak-tbl td,.t-content .ak-tbl th{padding:.65rem .6rem;vertical-align:middle}
+.t-content .ak-tbl tr:hover td{background:#faf8ff}
+#kf-list{border:1px solid var(--line);border-radius:var(--r-md)}
+
+/* ---------- BAB 3 (DigiLab) menyatu ---------- */
+#module3 .digilab{background:transparent}
+.digilab .app-header{position:static;border-radius:var(--r-md);padding:.8rem 1rem;background:linear-gradient(135deg,#fff,var(--accent-l));color:var(--ink);box-shadow:var(--sh-1);border:1px solid var(--line);border-left:5px solid var(--accent)}
+.digilab .brand-title{font-size:1.1rem;color:var(--ink)}.digilab .brand-sub{color:var(--muted)}
+.digilab .brand-icon{background:#fff;border-color:var(--line)}
+.digilab #headerStudentBadge{display:none}
+.digilab .progress-label{color:var(--muted)}.digilab .progress-track{background:var(--line)}
+.digilab .stepper-nav{position:sticky;top:calc(var(--appbar-h) + 60px);z-index:30;margin-top:.75rem;border-radius:var(--r-md);box-shadow:var(--sh-1)}
+.digilab .app-main{padding-left:0;padding-right:0}
+.digilab .app-footer{display:none}
+.digilab .btn-primary,.ag-btn{background:var(--accent)}
+.dl-ident-note{font-size:.85rem;color:var(--muted);background:var(--accent-l);border:1px dashed var(--accent);border-radius:var(--r-sm);padding:.55rem .75rem;margin-bottom:.75rem}
+.digilab .modal-backdrop{z-index:250}
+
+/* ---------- GERBANG LOGIN & AKUN ---------- */
+.ag-wrap{z-index:200;background:radial-gradient(1200px 600px at 10% -10%,#1b5e7a 0%,transparent 60%),linear-gradient(135deg,var(--brand),#0b6b66)}
+#akun-modal{z-index:210}
+.ag-shell{display:grid;grid-template-columns:1.05fr 1fr;width:100%;max-width:56rem;border-radius:24px;overflow:hidden;box-shadow:var(--sh-3);animation:rise .3s ease}
+.ag-hero{display:flex;flex-direction:column;justify-content:center;gap:.8rem;padding:2.2rem;color:#e6f0fb;background:rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+.ag-hero h2{color:#fff;font-size:1.8rem;font-weight:800}.ag-hero p{color:#cfe0f1;line-height:1.55}
+.ag-hero ul{list-style:none;padding:0;display:grid;gap:.45rem;margin-top:.4rem}
+.ag-hero li::before{content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:.55rem;border-radius:50%;background:#7ee7da;color:var(--brand);font-weight:900;font-size:.72rem}
+.ag-shell .ag-card{max-width:none;border-radius:0;box-shadow:none;padding:2rem;display:flex;flex-direction:column;justify-content:center}
+.ag-brand{font-size:inherit;align-items:flex-start;text-align:left;margin-bottom:1rem}.ag-brand b{font-size:1.35rem}
+.ag-tabs{background:var(--line);padding:4px;border-radius:999px}.ag-tabs button{border:0;background:transparent;color:var(--muted);min-height:40px}.ag-tabs .on{background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
+.ag-label{display:block;margin:.2rem 0 .25rem;font-size:.78rem;font-weight:800;color:var(--muted)}
+.ag-card input:not([type=file]),.ag-card select,.ag-card fieldset select{width:100%;padding:.7rem .9rem;margin-bottom:.55rem;border:1.5px solid var(--line-strong);border-radius:12px;font:inherit;background:#fff}
+.ag-card input:focus,.ag-card select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,148,136,.18)}
+.ag-btn{min-height:46px}
+@media(max-width:760px){.ag-shell{grid-template-columns:1fr;max-width:26rem}.ag-hero{display:none}.ag-shell .ag-card{border-radius:20px}}
+.access-overlay{z-index:220}.access-dialog{border-radius:var(--r-lg);box-shadow:var(--sh-3)}
+#quiz-lock-overlay{z-index:230}
+
+/* ---------- FOOTER ---------- */
+.site-footer{margin-top:3rem;background:var(--brand);color:#cfe0f1}
+.site-footer-in{max-width:72rem;margin:0 auto;padding:1.6rem 1.25rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;font-size:.82rem}
+.site-footer b{color:#fff;font-size:.95rem}.site-footer p{margin-top:.2rem;color:#9fb3cc}.site-footer strong{color:#7ee7da}
+.site-footer-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
+.dot-live{width:9px;height:9px;border-radius:50%;background:#34d399;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- Responsif umum & cetak ---------- */
+@media(max-width:720px){
+  :root{--appbar-h:58px}
+  .appbar-in{padding:.4rem .75rem;gap:.5rem}.brand-text small{display:none}.brand-text b{font-size:.95rem}
+  .mode-switch .role-button{padding:.45rem .75rem}.mode-switch .role-button span{font-size:.82rem}
+  .chip-name{display:none}.chip-btn{padding:.25rem}
+  .chapter-bar{margin-left:-.5rem;margin-right:-.5rem;padding-left:.5rem;padding-right:.5rem}.search-box{max-width:none}
+  .module-view .grid{gap:1rem}
+}
+@media(max-width:420px){.brand-text{display:none}.brand{flex:none}}
+@media(min-width:1600px){main{max-width:84rem!important}.appbar-in{max-width:84rem}}
+@media print{
+  .appbar,.chapter-bar,.t-side,.site-footer,.dash,.skip-link,#auth-gate,#akun-modal{display:none!important}
+  body{background:#fff!important}.card{box-shadow:none}
+}
+
+/* mobile: statistik guru ringkas & cegah overflow horizontal */
+html,body{overflow-x:clip}
+@media(max-width:640px){
+  .t-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .stat{grid-template-columns:1fr;grid-template-areas:"n" "l";padding:.65rem .7rem;text-align:left}
+  .stat svg{display:none}.stat b{font-size:1.35rem}.stat span{font-size:.7rem}
+  .t-head{padding:1rem}.t-head .dash-title{font-size:1.3rem}
+  .t-content .card{padding:1rem}
+}
+
+#kf-list button[disabled]{opacity:.4;cursor:not-allowed}
+body[data-mode="teacher"] #btn-akun{display:none}
+
+/* ==========================================================================
+   v2.1 — Merek (Jelajah Biner + logo sekolah), PWA, Forum Diskusi, Avatar
+   ========================================================================== */
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.brand img{border-radius:11px;background:transparent;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.install-btn{padding:.3rem .9rem;background:var(--accent)!important;border-color:transparent!important}
+.install-btn:hover{background:var(--accent-d)!important}
+@media(max-width:720px){.install-btn span{display:none}.install-btn{width:40px;height:40px;padding:0;justify-content:center}}
+
+/* banner pasang di dasbor */
+.install-banner{grid-column:1/-1;display:flex;align-items:center;gap:.9rem;padding:.8rem 2.6rem .8rem .9rem;border-radius:var(--r-md);background:rgba(255,255,255,.12);border:1px dashed rgba(126,231,218,.6);position:relative}
+.install-banner img{border-radius:10px;flex:none}
+.install-banner p{flex:1;font-size:.9rem;line-height:1.35;color:#fff}.install-banner p span{color:#cfe0f1;font-size:.82rem}
+.btn-install-now{flex:none;min-height:40px;padding:.45rem 1rem;border-radius:999px;border:0;background:#7ee7da;color:var(--brand);font-weight:800;cursor:pointer}
+.btn-install-now:hover{background:#a7f3e9}
+.banner-close{position:absolute;top:.35rem;right:.4rem;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#cfe0f1;cursor:pointer}
+.banner-close:hover{background:rgba(255,255,255,.15)}
+@media(max-width:640px){.install-banner{flex-wrap:wrap}.install-banner p{flex-basis:calc(100% - 60px)}.btn-install-now{margin-left:56px}}
+
+/* gerbang login: logo */
+.ag-logo-app{border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ag-school{display:flex;align-items:center;gap:.7rem;margin-top:.4rem;padding:.55rem .8rem;border-radius:var(--r-md);background:rgba(255,255,255,.95);color:var(--brand);font-weight:800;width:fit-content}
+.ag-install{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;margin-top:.4rem;min-height:42px;border:1.5px dashed var(--accent);border-radius:12px;background:var(--accent-l);color:var(--accent-d);font-weight:800;cursor:pointer}
+.ag-install:hover{background:#ccfbf1}
+
+/* dialog pasang */
+.inst-card{max-width:30rem!important}
+.inst-head{display:flex;gap:.9rem;align-items:center;margin-bottom:1rem}
+.inst-head img{border-radius:16px;box-shadow:var(--sh-2)}
+.inst-head b{display:block;font-size:1.2rem;color:var(--ink)}.inst-head small{color:var(--muted)}
+.inst-steps{list-style:decimal;padding-left:1.4rem;display:grid;gap:.55rem;color:var(--text);font-size:.92rem;line-height:1.45}
+.inst-steps li::marker{font-weight:800;color:var(--accent-d)}
+.inst-note{margin:.9rem 0;padding:.6rem .8rem;border-radius:var(--r-sm);background:var(--accent-l);color:var(--accent-d);font-size:.82rem}
+.inst-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#install-modal{z-index:215}
+
+/* footer */
+.site-footer-id{display:flex;align-items:center;gap:.9rem}
+.site-footer-id img{background:#fff;border-radius:8px;padding:3px;flex:none}
+
+/* ---------- AVATAR ---------- */
+.av{display:inline-grid;place-items:center;flex:none;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,var(--accent),#0e7490);color:#fff;font-weight:800;border:2px solid #fff;box-shadow:0 0 0 1px var(--line-strong)}
+.av b{font-weight:800}.av img{width:100%;height:100%;object-fit:cover}
+.av-sm{width:30px;height:30px;font-size:.78rem}.av-md{width:42px;height:42px;font-size:1rem}.av-lg{width:48px;height:48px;font-size:1.1rem}.av-xl{width:72px;height:72px;font-size:1.6rem}
+.av-guru{background:#fff;box-shadow:0 0 0 2px var(--guru)}
+.av-guru img.av-logo{object-fit:contain;padding:12%}
+.role-badge{display:inline-block;margin-left:.4rem;padding:.08rem .5rem;border-radius:999px;background:var(--guru);color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.03em;vertical-align:middle}
+
+/* ---------- FORUM ---------- */
+.forum-head{display:flex;gap:1rem;align-items:center;border-left:5px solid #0284c7;background:linear-gradient(135deg,#fff,#f0f9ff)}
+.forum-head-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#e0f2fe;color:#075985;flex:none}
+.forum-compose{display:flex;gap:.9rem;margin-top:1rem;align-items:flex-start}
+.forum-compose form{flex:1;min-width:0}
+.forum-compose textarea{width:100%;padding:.75rem .9rem;border:1.5px solid var(--line-strong);border-radius:var(--r-md);background:#fff;resize:vertical;font:inherit}
+.forum-compose textarea:focus{outline:0;border-color:#0284c7;box-shadow:0 0 0 3px rgba(2,132,199,.18)}
+.forum-tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.5rem}
+.forum-emojis{display:flex;flex-wrap:wrap;gap:.15rem}
+.forum-emoji-btn{font-size:1.15rem;min-width:36px;min-height:36px;border:0;border-radius:10px;background:transparent;cursor:pointer}
+.forum-emoji-btn:hover{background:#e0f2fe}
+.forum-send{display:inline-flex;align-items:center;gap:.4rem;min-height:42px;padding:.5rem 1.2rem;border:0;border-radius:999px;background:#0284c7;color:#fff;font-weight:800;cursor:pointer}
+.forum-send:hover{background:#0369a1}
+.forum-list{display:grid;gap:.9rem;margin-top:1.1rem}
+.fp{padding:1rem 1.1rem;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1)}
+.fp-head{display:flex;align-items:center;gap:.7rem}
+.fp-who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.fp-who b{color:var(--ink);font-size:.95rem}.fp-who small{color:var(--muted);font-size:.75rem}
+.fp-msg{margin:.7rem 0 .2rem;white-space:pre-line;color:var(--text);line-height:1.55;overflow-wrap:anywhere}
+.fp-react{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+.fr-list{display:grid;gap:.7rem;margin:.9rem 0 .2rem;padding-left:.9rem;border-left:3px solid #bae6fd}
+.fr{display:flex;gap:.6rem}
+.fr-body{flex:1;min-width:0;padding:.5rem .75rem;border-radius:4px 14px 14px 14px;background:#f1f5f9}
+.fr-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem}.fr-meta b{font-size:.82rem;color:var(--ink)}.fr-meta .role-badge{margin-left:0}.fr-meta small{color:var(--muted);font-size:.7rem}
+.fr-body p{font-size:.88rem;color:var(--text);overflow-wrap:anywhere;margin-top:.1rem}
+.fr:has(.av-guru) .fr-body{background:var(--guru-l)}
+.fp-reply{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--line)}
+.fp-reply-row{display:flex;gap:.45rem}
+.fp-reply-row input{flex:1;min-width:0;padding:.5rem .8rem;border:1.5px solid var(--line-strong);border-radius:999px;font-size:.88rem;background:#fff}
+.fp-reply-row input:focus{outline:0;border-color:#0284c7}
+.btn-toggle-reply-emoji{min-width:40px;min-height:40px;border:1.5px solid var(--line-strong);border-radius:50%;background:#f8fafc;cursor:pointer}
+.btn-send-reply{min-height:40px;padding:0 1rem;border:0;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:800;cursor:pointer}
+.btn-send-reply:hover{background:#bae6fd}
+.reply-picker{display:flex;flex-wrap:wrap;gap:.15rem;margin-bottom:.5rem;padding:.35rem;border-radius:var(--r-sm);background:#f0f9ff}
+.reply-picker.hidden{display:none!important}
+.btn-reply-emoji{font-size:1.1rem;min-width:34px;min-height:34px;border:0;background:transparent;border-radius:8px;cursor:pointer}.btn-reply-emoji:hover{background:#fff}
+@media(max-width:560px){.forum-compose{flex-direction:column}.forum-compose .av{display:none}.fp{padding:.85rem}}
+
+/* avatar guru di panel guru */
+.t-head-id{display:flex;align-items:center;gap:1rem}
+.t-avatar{position:relative;display:flex;flex-direction:column;align-items:center;gap:.25rem;cursor:pointer;flex:none}
+.t-avatar small{font-size:.68rem;font-weight:800;color:var(--guru)}
+.t-avatar:hover .av{box-shadow:0 0 0 3px var(--guru)}
+@media(max-width:560px){.t-head-id{align-items:flex-start}.t-avatar .av-xl{width:56px;height:56px}}

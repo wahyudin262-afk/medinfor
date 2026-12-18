@@ -3,131 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Media Pembelajaran Informatika Kelas 9</title>
+  <title>Jelajah Biner • Belajar Informatika Kelas 9 — SMPN 1 Baubau</title>
+  <meta name="description" content="Jelajah Biner: media pembelajaran interaktif Informatika Kelas 9 SMP Negeri 1 Baubau. Materi, video, latihan TKA, tugas, dan forum diskusi.">
+  <meta name="theme-color" content="#0f2544">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jelajah Biner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Pratinjau tautan (WhatsApp/Telegram/Facebook). PENTING: setelah di-hosting, ganti og:image & og:url
+       dengan alamat lengkap (https://domain-anda/...) karena WhatsApp hanya membaca URL absolut. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jelajah Biner • SMPN 1 Baubau">
+  <meta property="og:title" content="Jelajah Biner — Belajar Informatika Kelas 9">
+  <meta property="og:description" content="Media pembelajaran interaktif SMP Negeri 1 Baubau: materi, video, latihan TKA, tugas, dan forum diskusi.">
+  <meta property="og:image" content="assets/images/og-image.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-32.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-shell">
-    <!-- Header -->
-    <header id="app-header" class="dot-grid border-b border-sky-100 bg-sky-50 no-print">
-      <div class="w-full max-w-6xl mx-auto px-5 py-7">
-        <div class="flex flex-col lg:flex-row lg:items-center gap-5">
-          <div class="flex-1">
-            <div class="hdr-badge inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-emerald-700 shadow-sm">
-              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-              <span>Bab Interaktif • Informatika Kelas 9</span>
-            </div>
-            <h1 class="mt-3 font-extrabold text-3xl text-slate-900 tracking-tight">Media Pembelajaran Informatika Kelas 9</h1>
-            <p class="hdr-desc mt-2 text-slate-600 max-w-3xl leading-relaxed">Belajar data, algoritma, literasi digital, dan keamanan digital melalui kegiatan interaktif.</p>
-          </div>
-          
-          <aside class="hdr-aside card rounded-3xl border border-sky-100 bg-white p-5 shadow-lg min-w-[260px]">
-            <p class="text-sm font-bold text-slate-500">Absen & Profil Siswa</p>
-            <div class="flex items-center justify-between mt-1">
-              <p id="student-identity-display" class="text-lg font-extrabold text-sky-900">Belum Absen</p>
-              <button id="btn-edit-student" class="text-xs bg-sky-100 text-sky-700 px-2.5 py-1 rounded-lg font-bold hover:bg-sky-200">Absen / Ubah</button>
-            </div>
-            <div class="mt-3">
-              <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                <span>Progress Belajar</span>
-                <span id="progress-text">0%</span>
-              </div>
-              <div class="progress-bar-bg">
-                <div id="progress-fill" class="progress-bar-fill"></div>
-              </div>
-            </div>
-            <div id="badge-container" class="hidden mt-3 pt-2 border-t text-xs font-bold text-emerald-600 flex items-center gap-1">
-              <i data-lucide="award" class="w-4 h-4"></i> <span>Lencana Pembelajar Tuntas Unlocked!</span>
-            </div>
-          </aside>
+    <a href="#main" class="skip-link">Lewati ke konten</a>
+    <!-- ===== APP BAR (satu untuk semua mode) ===== -->
+    <header class="appbar no-print">
+      <div class="appbar-in">
+        <a class="brand" href="#" aria-label="Beranda Media Pembelajaran Informatika 9">
+          <img src="assets/images/logo-app.png" alt="" width="40" height="40">
+          <span class="brand-text"><b>Jelajah Biner</b><small>Informatika 9 • SMP Negeri 1 Baubau</small></span>
+        </a>
+
+        <div class="mode-switch" role="group" aria-label="Pilih mode">
+          <button id="student-mode-button" type="button" class="role-button active-student" aria-pressed="true">
+            <i data-lucide="book-open" class="w-4 h-4"></i><span>Siswa</span>
+          </button>
+          <button id="teacher-mode-button" type="button" class="role-button" aria-pressed="false">
+            <i data-lucide="presentation" class="w-4 h-4"></i><span>Guru</span>
+          </button>
         </div>
 
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-3">
-            <button id="student-mode-button" type="button" class="role-button active-student rounded-xl border px-5 py-3 font-bold bg-sky-700 text-white">
-              <i data-lucide="book-open" class="mr-2 inline w-4 h-4"></i>Mode Siswa
-            </button>
-            <button id="teacher-mode-button" type="button" class="role-button rounded-xl border border-violet-200 bg-white px-5 py-3 font-bold text-violet-800">
-              <i data-lucide="presentation" class="mr-2 inline w-4 h-4"></i>Mode Guru
-            </button>
-          </div>
-          <button id="btn-akun" type="button" class="rounded-xl border border-teal-300 bg-white px-4 py-3 font-bold text-teal-800 hover:bg-teal-50">👤 Akun Saya</button>
-          <button id="btn-print-summary" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-3 font-bold text-slate-700 hover:bg-slate-50">
-            <i data-lucide="printer" class="mr-2 inline w-4 h-4"></i>Cetak Rangkuman
+        <div class="appbar-actions">
+          <button id="btn-install" type="button" class="chip-btn install-btn" title="Pasang aplikasi di layar utama">
+            <i data-lucide="download" class="w-4 h-4"></i><span>Pasang Aplikasi</span>
+          </button>
+          <button id="btn-akun" type="button" class="chip-btn" aria-label="Akun saya">
+            <span class="chip-av" id="bar-av">?</span><span class="chip-name" id="bar-name">Akun Saya</span>
+          </button>
+          <button id="btn-print-summary" type="button" class="icon-btn" aria-label="Cetak rangkuman" title="Cetak rangkuman">
+            <i data-lucide="printer" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="w-full max-w-6xl mx-auto px-5 py-7">
+
+    <main id="main" class="w-full max-w-6xl mx-auto px-4 sm:px-5 py-6">
       <!-- MODE SISWA -->
       <section id="student-mode" class="mode-panel active">
-        <section id="peta-belajar" class="pb-box no-print"><div class="pb-head"><div><b id="pb-hello">Peta Belajar</b><small>Capai nilai ≥ 70 di Bab 1, 2, 3 dan tunggu konfirmasi guru untuk membuka Profil.</small></div><div class="pb-ring" id="pb-ring">0%</div></div><div class="pb-nodes" id="pb-nodes"></div></section>
-        <!-- Search Bar -->
-        <div class="mb-5 flex items-center rounded-2xl border border-sky-200 bg-white px-4 py-2.5 shadow-sm no-print">
-          <i data-lucide="search" class="w-5 h-5 text-slate-400 mr-2"></i>
-          <input id="search-input" type="text" placeholder="Cari materi atau topik (misal: diagram, hoaks, password, function, flowchart, scratch)..." class="w-full bg-transparent text-sm outline-none">
-        </div>
-
-        <div class="notice border border-sky-100 bg-sky-50 text-sky-900 no-print">
-          <div class="flex gap-3">
-            <i data-lucide="info" class="mt-0.5 w-5 h-5 shrink-0"></i>
-            <p>Pilih bab materi, kirim tugas praktik, atau kerjakan Latihan Soal (TKA) berpenjagaan kamera depan.</p>
+        <!-- ===== DASBOR SISWA ===== -->
+        <section id="peta-belajar" class="dash no-print" aria-label="Ringkasan belajar">
+          <div class="dash-main">
+            <p class="eyebrow">Mode Siswa • Informatika Kelas 9</p>
+            <h2 id="pb-hello" class="dash-title">Peta Belajar</h2>
+            <p class="dash-sub">
+              <i data-lucide="user-round" class="w-4 h-4"></i>
+              <span id="student-identity-display">Belum Absen</span>
+              <button id="btn-edit-student" type="button" class="link-btn">Akun Saya</button>
+            </p>
+            <div class="dash-progress">
+              <div class="dash-progress-row"><span>Checklist belajar</span><b id="progress-text">0%</b></div>
+              <div class="progress-bar-bg"><div id="progress-fill" class="progress-bar-fill"></div></div>
+            </div>
+            <div id="badge-container" class="hidden badge-ok">
+              <i data-lucide="award" class="w-4 h-4"></i><span>Lencana Pembelajar Tuntas terbuka!</span>
+            </div>
           </div>
-        </div>
+          <div class="dash-ring">
+            <div class="pb-ring" id="pb-ring">0%</div>
+            <small>Progres kelulusan</small>
+          </div>
+          <div class="dash-path">
+            <p class="dash-hint">Capai nilai ≥ 70 di Bab 1, 2, dan 3, lalu tunggu konfirmasi guru untuk membuka Profil.</p>
+            <div class="pb-nodes" id="pb-nodes"></div>
+          </div>
+          <div class="install-banner" id="install-banner">
+            <img src="assets/images/logo-app.png" alt="" width="44" height="44">
+            <p><b>Pasang Jelajah Biner di layar utama HP-mu.</b><br><span>Sekali pasang, tinggal ketuk ikonnya. Tidak perlu lagi mencari tautan di chat WhatsApp.</span></p>
+            <button type="button" class="btn-install-now" data-install>Pasang Sekarang</button>
+            <button type="button" class="banner-close" id="install-dismiss" aria-label="Sembunyikan">✕</button>
+          </div>
+        </section>
 
-        <!-- Navigasi Utama Siswa -->
-        <nav aria-label="Navigasi Bab" class="mt-5 flex flex-wrap gap-2 no-print">
-          <button type="button" class="module-button active rounded-xl px-4 py-2.5 text-sm font-bold" data-module="module1">Bab 1: Penyajian Data</button>
-          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold" data-module="module2">Bab 2: Algoritma Lanjutan</button>
-          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold" data-module="module3">Bab 3: Literasi Digital</button>
-          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold" data-module="module4">Bab 4: Keamanan Digital</button>
-          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold border-teal-300 text-teal-800" data-module="module-tugas">
-            <i data-lucide="file-up" class="w-4 h-4 inline mr-1"></i>Tugas Praktik
-          </button>
-          <button type="button" class="module-button rounded-xl px-4 py-2.5 text-sm font-bold border-amber-300 text-amber-800" data-module="module-simulasi">
-            <i data-lucide="shield-check" class="w-4 h-4 inline mr-1"></i>Latihan Soal (TKA)
-          </button>
-        </nav>
+        <!-- ===== NAVIGASI BAB (menempel di atas saat scroll) ===== -->
+        <div class="chapter-bar no-print" id="chapter-bar">
+          <nav aria-label="Navigasi Bab" class="chapter-nav">
+            <button type="button" class="module-button active" data-module="module1" title="Bab 1: Penyajian Data"><span class="mb-num">1</span><span class="mb-txt">Penyajian Data</span></button>
+            <button type="button" class="module-button" data-module="module2" title="Bab 2: Algoritma Lanjutan"><span class="mb-num">2</span><span class="mb-txt">Algoritma</span></button>
+            <button type="button" class="module-button" data-module="module3" title="Bab 3: Literasi Digital"><span class="mb-num">3</span><span class="mb-txt">Literasi Digital</span></button>
+            <button type="button" class="module-button" data-module="module4" title="Bab 4: Keamanan Digital"><span class="mb-num">4</span><span class="mb-txt">Keamanan</span></button>
+            <span class="chapter-sep" aria-hidden="true"></span>
+            <button type="button" class="module-button mb-tool" data-module="module-tugas" title="Tugas Praktik"><i data-lucide="file-up" class="w-4 h-4"></i><span class="mb-txt">Tugas</span></button>
+            <button type="button" class="module-button mb-tool" data-module="module-forum" title="Forum Diskusi"><i data-lucide="messages-square" class="w-4 h-4"></i><span class="mb-txt">Diskusi</span></button>
+            <button type="button" class="module-button mb-tool mb-tka" data-module="module-simulasi" title="Latihan Soal (TKA)"><i data-lucide="shield-check" class="w-4 h-4"></i><span class="mb-txt">Latihan TKA</span></button>
+          </nav>
+          <label class="search-box" for="search-input">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <input id="search-input" type="search" placeholder="Cari materi: diagram, hoaks, scratch…" autocomplete="off">
+          </label>
+        </div>
 
         <!-- BAB 1 -->
         <section id="module1" class="module-view active mt-6 search-target">
-          <div class="bab-banner" data-bab="1">
-            <div class="bab-banner-top">
-              <div class="bab-brand">
-                <div class="bab-icon" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 36 36" fill="none"><rect x="3" y="5" width="30" height="20" rx="3" stroke="#38BDF8" stroke-width="2.5"/><path d="M12 31H24M18 25V31" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="15" r="4.5" stroke="#2DD4BF" stroke-width="2.2"/><path d="M21.5 18.5L25 22" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-                <div>
-                  <h2 class="bab-title">Penyajian Data Mentah Menjadi Tabel dan Diagram</h2>
-                  <p class="bab-sub">Bab 1 • Informatika Kelas IX • SMP Negeri 1 Baubau</p>
-                </div>
-              </div>
-              <div class="bab-meta">
-                <div class="bab-pill" title="Identitas Peserta Didik">👤 <span class="bab-student">Siswa Kelas IX</span></div>
-                <div class="bab-progress" aria-label="Progres subbab">
-                  <div class="bab-progress-label">Progres: <strong class="bab-progress-text">0%</strong></div>
-                  <div class="bab-progress-track"><div class="bab-progress-fill" style="width:0%"></div></div>
-                </div>
-              </div>
-            </div>
-            <p class="bab-lead">Pelajari cara mengolah data mentah menggunakan rumus otomatis serta menyajikannya ke dalam diagram interaktif.</p>
-          </div>
+          <article class="card student-card">
+            <p class="text-sm font-bold uppercase tracking-widest text-emerald-700">Bab 1 • Informatika Kelas 9</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-slate-900">Penyajian Data Mentah Menjadi Tabel dan Diagram</h2>
+            <p class="mt-3 text-slate-600 leading-relaxed">Pelajari cara mengolah data mentah menggunakan rumus otomatis serta menyajikannya ke dalam diagram interaktif.</p>
+          </article>
 <figure class="video-box no-print">
   <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>Bab 1 • Penyajian Data</strong><small>Pengantar menyajikan data mentah menjadi tabel dan diagram.</small></figcaption>
   <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab1-penyajian-data.mp4" type="video/mp4"></video>
   <div class="video-missing" hidden>⚠️ Video belum ditemukan. Simpan file di <code>assets/videos/bab1-penyajian-data.mp4</code></div>
 </figure>
 
-          <nav class="bab-stepper no-print" aria-label="Subbab Bab 1" aria-label="Subbab">
-            <button type="button" class="subchapter-button step-btn active" data-subchapter="m1-konsep"><span class="step-num">A</span><span class="step-text">Konsep Dasar</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m1-excel"><span class="step-num">B</span><span class="step-text">Tabel & Rumus Olah Data</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m1-sheets"><span class="step-num">C</span><span class="step-text">Visualisasi 3 Diagram</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m1-latihan"><span class="step-num">D</span><span class="step-text">Latihan Soal</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m1-refleksi"><span class="step-num">E</span><span class="step-text">Refleksi Pembelajaran</span></button>
+          <nav class="mt-5 flex flex-wrap gap-2 no-print" aria-label="Subbab Bab 1">
+            <button type="button" class="subchapter-button active rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-konsep">A. Konsep Dasar</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-excel">B. Tabel & Rumus Olah Data</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-sheets">C. Visualisasi 3 Diagram</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-latihan">D. Latihan Soal</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m1-refleksi">E. Refleksi Pembelajaran</button>
           </nav>
 
           <!-- Subbab A Bab 1 -->
@@ -535,25 +544,11 @@
 
         <!-- BAB 2 -->
         <section id="module2" class="module-view mt-6 search-target">
-          <div class="bab-banner" data-bab="2">
-            <div class="bab-banner-top">
-              <div class="bab-brand">
-                <div class="bab-icon" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 36 36" fill="none"><rect x="3" y="5" width="30" height="20" rx="3" stroke="#38BDF8" stroke-width="2.5"/><path d="M12 31H24M18 25V31" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="15" r="4.5" stroke="#2DD4BF" stroke-width="2.2"/><path d="M21.5 18.5L25 22" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-                <div>
-                  <h2 class="bab-title">Algoritma Lanjutan &amp; Fondasi Pemrograman</h2>
-                  <p class="bab-sub">Bab 2 • Informatika Kelas IX • SMP Negeri 1 Baubau</p>
-                </div>
-              </div>
-              <div class="bab-meta">
-                <div class="bab-pill" title="Identitas Peserta Didik">👤 <span class="bab-student">Siswa Kelas IX</span></div>
-                <div class="bab-progress" aria-label="Progres subbab">
-                  <div class="bab-progress-label">Progres: <strong class="bab-progress-text">0%</strong></div>
-                  <div class="bab-progress-track"><div class="bab-progress-fill" style="width:0%"></div></div>
-                </div>
-              </div>
-            </div>
-            <p class="bab-lead">Pelajari modularisasi program, penggunaan library, transisi pemrograman visual ke tekstual, flowchart &amp; pseudocode, serta eksplorasi Scratch interaktif.</p>
-          </div>
+          <article class="card student-card">
+            <p class="text-sm font-bold uppercase tracking-widest text-violet-700">Bab 2 • Informatika Kelas 9 (Edisi Terpadu Halaman 56–114)</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-slate-900">Algoritma Lanjutan & Fondasi Pemrograman</h2>
+            <p class="mt-3 text-slate-600 leading-relaxed">Pelajari teknik pemecahan masalah dengan modularisasi program, penggunaan library, transisi pemrograman visual ke tekstual, flowchart & pseudocode, serta eksplorasi lengkap Scratch interaktif.</p>
+          </article>
 <figure class="video-box no-print">
   <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>Bab 2 • Algoritma Lanjutan</strong><small>Pengantar modularisasi, flowchart, dan Scratch.</small></figcaption>
   <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab2-algoritma-lanjutan.mp4" type="video/mp4"></video>
@@ -561,14 +556,14 @@
 </figure>
 
           <!-- Navigasi Subbab Bab 2 -->
-          <nav class="bab-stepper no-print" aria-label="Subbab Bab 2" aria-label="Subbab">
-            <button type="button" class="subchapter-button step-btn active" data-subchapter="m2-modularisasi"><span class="step-num">A</span><span class="step-text">Modularisasi Program</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m2-library"><span class="step-num">B</span><span class="step-text">Konsep Library</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m2-transisi"><span class="step-num">C</span><span class="step-text">Blok vs Tekstual</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m2-flowchart"><span class="step-num">D</span><span class="step-text">Flowchart & Tracing</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m2-scratch"><span class="step-num">E</span><span class="step-text">Pemrograman Scratch</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m2-matching"><span class="step-num">F</span><span class="step-text">Game Pasang Istilah</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m2-refleksi"><span class="step-num">G</span><span class="step-text">Refleksi Bab 2</span></button>
+          <nav class="mt-5 flex flex-wrap gap-2 no-print" aria-label="Subbab Bab 2">
+            <button type="button" class="subchapter-button active rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-modularisasi">A. Modularisasi Program</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-library">B. Konsep Library</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-transisi">C. Blok vs Tekstual</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-flowchart">D. Flowchart & Tracing</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-scratch">E. Pemrograman Scratch</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-matching">F. Game Pasang Istilah</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m2-refleksi">G. Refleksi Bab 2</button>
           </nav>
 
           <!-- Subbab A Bab 2 -->
@@ -1084,6 +1079,7 @@ end</pre>
           </p>
 
           <form id="studentForm" class="identity-form" autocomplete="off">
+            <p class="dl-ident-note" id="dl-ident-note">Diisi otomatis dari akunmu. Boleh diubah, misalnya untuk menambah nama anggota kelompok dan nomor PC.</p>
             <div class="form-group">
               <label for="inputStudentName">Nama Siswa / Anggota Kelompok:</label>
               <input type="text" id="inputStudentName" placeholder="Contoh: Andi Pratama &amp; Bunga Citra" maxlength="60" />
@@ -1560,35 +1556,21 @@ end</pre>
 
         <!-- BAB 4 -->
         <section id="module4" class="module-view mt-6 search-target">
-          <div class="bab-banner" data-bab="4">
-            <div class="bab-banner-top">
-              <div class="bab-brand">
-                <div class="bab-icon" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 36 36" fill="none"><rect x="3" y="5" width="30" height="20" rx="3" stroke="#38BDF8" stroke-width="2.5"/><path d="M12 31H24M18 25V31" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="15" r="4.5" stroke="#2DD4BF" stroke-width="2.2"/><path d="M21.5 18.5L25 22" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-                <div>
-                  <h2 class="bab-title">Keamanan Digital &amp; Perlindungan Data</h2>
-                  <p class="bab-sub">Bab 4 • Informatika Kelas IX • SMP Negeri 1 Baubau</p>
-                </div>
-              </div>
-              <div class="bab-meta">
-                <div class="bab-pill" title="Identitas Peserta Didik">👤 <span class="bab-student">Siswa Kelas IX</span></div>
-                <div class="bab-progress" aria-label="Progres subbab">
-                  <div class="bab-progress-label">Progres: <strong class="bab-progress-text">0%</strong></div>
-                  <div class="bab-progress-track"><div class="bab-progress-fill" style="width:0%"></div></div>
-                </div>
-              </div>
-            </div>
-            <p class="bab-lead">Pelajari cara membuat kata sandi yang kuat dan menghindari bahaya kejahatan siber (phishing).</p>
-          </div>
+          <article class="card student-card">
+            <p class="text-sm font-bold uppercase tracking-widest text-rose-700">Bab 4 • Informatika Kelas 9</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-slate-900">Keamanan Digital &amp; Perlindungan Data</h2>
+            <p class="mt-3 text-slate-600">Pelajari cara membuat kata sandi yang kuat dan menghindari bahaya kejahatan siber (*phishing*).</p>
+          </article>
 <figure class="video-box no-print">
   <figcaption><span class="video-tag">🎬 Video Pembelajaran</span><strong>Bab 4 • Keamanan Digital</strong><small>Pengantar password kuat dan menghindari phishing.</small></figcaption>
   <video class="lesson-video" controls preload="metadata" playsinline><source src="assets/videos/bab4-keamanan-digital.mp4" type="video/mp4"></video>
   <div class="video-missing" hidden>⚠️ Video belum ditemukan. Simpan file di <code>assets/videos/bab4-keamanan-digital.mp4</code></div>
 </figure>
 
-          <nav class="bab-stepper no-print" aria-label="Subbab">
-            <button type="button" class="subchapter-button step-btn active" data-subchapter="m4-pass"><span class="step-num">A</span><span class="step-text">Uji Password</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m4-phishing"><span class="step-num">B</span><span class="step-text">Waspada Phishing</span></button>
-            <button type="button" class="subchapter-button step-btn" data-subchapter="m4-refleksi"><span class="step-num">C</span><span class="step-text">Refleksi Bab 4</span></button>
+          <nav class="mt-5 flex flex-wrap gap-2 no-print">
+            <button type="button" class="subchapter-button active rounded-xl px-3.5 py-2 text-sm" data-subchapter="m4-pass">A. Uji Password</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m4-phishing">B. Waspada Phishing</button>
+            <button type="button" class="subchapter-button rounded-xl px-3.5 py-2 text-sm" data-subchapter="m4-refleksi">C. Refleksi Bab 4</button>
           </nav>
 
           <section id="m4-pass" class="subchapter-view active mt-5">
@@ -1621,6 +1603,44 @@ end</pre>
               <button id="save-m4-btn" type="button" class="mt-3 rounded-xl bg-rose-700 px-5 py-3 font-bold text-white hover:bg-rose-800">Simpan Jawaban Bab 4</button>
             </article>
           </section>
+        </section>
+
+        <!-- FORUM DISKUSI (halaman terpisah dari materi) -->
+        <section id="module-forum" class="module-view mt-6">
+          <div class="card forum-head">
+            <div class="forum-head-ico"><i data-lucide="messages-square" class="w-6 h-6"></i></div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Forum Diskusi</h2>
+              <p class="text-sm text-slate-600">Punya pertanyaan tentang materi atau tugas? Tanyakan di sini agar dijawab guru dan teman-teman.</p>
+            </div>
+          </div>
+
+          <div class="card forum-compose">
+            <span class="av av-lg" id="forum-me-av" data-me="1"></span>
+            <form id="forum-form">
+              <label class="sr-only" for="forum-message-input">Tulis pertanyaan atau tanggapan</label>
+              <textarea id="forum-message-input" required rows="3" placeholder="Tuliskan pertanyaan atau tanggapanmu di sini..."></textarea>
+              <div class="forum-tools">
+                <div class="forum-emojis" aria-label="Emoticon">
+                <button type="button" class="forum-emoji-btn" data-emoji="😊" title="Senyum">😊</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="😂" title="Tertawa">😂</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="🤔" title="Berpikir">🤔</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="❓" title="Bertanya">❓</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="💡" title="Ide">💡</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="👍" title="Setuju">👍</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="👏" title="Apresiasi">👏</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="🙌" title="Semangat">🙌</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="🙏" title="Terima kasih">🙏</button>
+                <button type="button" class="forum-emoji-btn" data-emoji="😅" title="Canggung">😅</button>
+                </div>
+                <button type="submit" class="forum-send"><i data-lucide="send" class="w-4 h-4"></i> Kirim</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="forum-posts-container" class="forum-list">
+            <p class="text-sm text-slate-500">Memuat diskusi...</p>
+          </div>
         </section>
 
         <!-- FITUR TUGAS PRAKTIK -->
@@ -1738,54 +1758,8 @@ end</pre>
           </div>
         </section>
 
-        <!-- FORUM DISKUSI PEMBELAJARAN -->
-        <section class="mt-10 border-t pt-8">
-          <div class="card bg-sky-50/50 border-sky-100">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="p-2.5 rounded-xl bg-sky-100 text-sky-800">
-                <i data-lucide="messages-square" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <h2 class="text-2xl font-extrabold text-slate-900">Forum Diskusi Pembelajaran</h2>
-                <p class="text-sm text-slate-600">Punya pertanyaan tentang materi atau tugas? Tanyakan di sini agar bisa dijawab guru dan teman-teman!</p>
-              </div>
-            </div>
-
-            <form id="forum-form" class="mt-3">
-              <textarea id="forum-message-input" required class="w-full border rounded-xl p-3 bg-white" rows="2" placeholder="Tuliskan pertanyaan atau tanggapanmu di sini..."></textarea>
-              
-              <!-- Toolbar Pilihan Emoticon Pertanyaan -->
-              <div class="mt-2 flex flex-wrap items-center gap-1.5 bg-white border border-sky-100 rounded-xl px-3 py-2">
-                <span class="text-xs font-bold text-slate-500 mr-1">Emoticon:</span>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="😊" title="Senyum">😊</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="😂" title="Tertawa">😂</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🤔" title="Berpikir">🤔</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="❓" title="Bertanya">❓</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="💡" title="Ide">💡</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="👍" title="Setuju">👍</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="👏" title="Apresiasi">👏</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🙌" title="Semangat">🙌</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🙏" title="Terima kasih">🙏</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="😅" title="Canggung">😅</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🔥" title="Keren">🔥</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="🎉" title="Selamat">🎉</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="💻" title="Komputer">💻</button>
-                <button type="button" class="forum-emoji-btn text-lg hover:bg-sky-100 rounded-lg px-1.5 py-0.5 transition" data-emoji="📊" title="Data">📊</button>
-              </div>
-
-              <button type="submit" class="mt-3 bg-sky-700 text-white font-bold px-5 py-2.5 rounded-xl hover:bg-sky-800 flex items-center gap-2">
-                <i data-lucide="send" class="w-4 h-4"></i> Kirim Pertanyaan
-              </button>
-            </form>
-
-            <div id="forum-posts-container" class="mt-6 space-y-3">
-              <p class="text-sm text-slate-500">Memuat diskusi...</p>
-            </div>
-          </div>
-        </section>
-
         <!-- Materi & Video Tambahan -->
-        <section class="mt-10 border-t pt-8">
+        <section id="extra-materials" class="mt-10 border-t pt-8">
           <h2 class="text-2xl font-extrabold text-slate-900">Materi dan Video Tambahan Dari Guru</h2>
           <div id="student-material-list" class="mt-4 grid lg:grid-cols-2 gap-4"></div>
           <div id="student-video-list" class="mt-4 grid lg:grid-cols-2 gap-4"></div>
@@ -1794,21 +1768,47 @@ end</pre>
 
       <!-- MODE GURU -->
       <section id="teacher-mode" class="mode-panel">
-        <div class="card teacher-card border-l-4 border-violet-600">
-          <h2 class="text-2xl font-extrabold text-slate-900">Panel Kelola Pembelajaran (Mode Guru)</h2>
-          <p class="mt-1 text-slate-600">Kelola hasil Latihan Soal (TKA), nilai tugas praktik, materi, video, rekap absen, dan ekspor data.</p>
+        <div class="t-head">
+          <div class="t-head-id">
+            <label class="t-avatar" title="Ganti foto profil guru (tampil di forum diskusi)">
+              <span class="av av-xl av-guru" id="t-avatar" data-av="guru"></span>
+              <input type="file" id="t-foto" accept="image/*" hidden>
+              <small>Ganti foto</small>
+            </label>
+          <div>
+            <p class="eyebrow eyebrow-guru">Mode Guru</p>
+            <h2 class="dash-title">Panel Kelola Pembelajaran</h2>
+            <p class="t-sub">Pantau kehadiran, nilai TKA, tugas praktik, dan refleksi siswa; kelola materi, video, dan ekspor data.</p>
+          </div>
+          </div>
+          <button type="button" id="t-exit" class="btn-ghost"><i data-lucide="log-out" class="w-4 h-4"></i> Kembali ke Mode Siswa</button>
         </div>
 
-        <nav class="mt-6 flex flex-wrap gap-2">
-          <button type="button" class="teacher-tab active rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="rekap-absen">Rekap Absen</button>
-          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="rekap-ulangan">Nilai Latihan Soal (TKA)</button>
-          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="rekap-tugas">Penilaian Tugas Praktik</button>
-          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="rekap-siswa">Refleksi Siswa</button>
-          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="konfirmasi-siswa">Konfirmasi Nilai Siswa</button>
-          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="export-data">Ekspor Data</button>
-          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="add-material">Tambah Materi</button>
-          <button type="button" class="teacher-tab rounded-xl px-4 py-2 text-sm font-bold" data-teacher-tab="add-video">Tambah Video</button>
-        </nav>
+        <div class="t-stats" aria-label="Ringkasan data">
+          <div class="stat"><i data-lucide="calendar-check" class="w-5 h-5"></i><b id="t-stat-absen">–</b><span>Absen tercatat</span></div>
+          <div class="stat"><i data-lucide="award" class="w-5 h-5"></i><b id="t-stat-tka">–</b><span>Hasil TKA</span></div>
+          <div class="stat"><i data-lucide="file-up" class="w-5 h-5"></i><b id="t-stat-tugas">–</b><span>Tugas masuk</span></div>
+          <div class="stat"><i data-lucide="message-square-text" class="w-5 h-5"></i><b id="t-stat-refleksi">–</b><span>Refleksi</span></div>
+          <div class="stat stat-warn"><i data-lucide="hourglass" class="w-5 h-5"></i><b id="t-stat-pending">–</b><span>Menunggu konfirmasi</span></div>
+        </div>
+
+        <div class="t-layout">
+          <aside class="t-side no-print">
+            <nav class="t-nav" aria-label="Menu guru">
+              <p class="t-group">Pemantauan</p>
+              <button type="button" class="teacher-tab active" data-teacher-tab="rekap-absen"><i data-lucide="calendar-check" class="w-4 h-4"></i><span>Rekap Absen</span><em data-count="rekap-absen-container"></em></button>
+              <button type="button" class="teacher-tab" data-teacher-tab="rekap-ulangan"><i data-lucide="award" class="w-4 h-4"></i><span>Nilai TKA</span><em data-count="rekap-ulangan-container"></em></button>
+              <button type="button" class="teacher-tab" data-teacher-tab="rekap-tugas"><i data-lucide="clipboard-check" class="w-4 h-4"></i><span>Penilaian Tugas</span><em data-count="rekap-tugas-container"></em></button>
+              <button type="button" class="teacher-tab" data-teacher-tab="rekap-siswa"><i data-lucide="message-square-text" class="w-4 h-4"></i><span>Refleksi Siswa</span><em data-count="rekap-siswa-container"></em></button>
+              <button type="button" class="teacher-tab" data-teacher-tab="konfirmasi-siswa"><i data-lucide="badge-check" class="w-4 h-4"></i><span>Konfirmasi Nilai</span><em id="t-badge-kf" class="warn"></em></button>
+              <p class="t-group">Konten</p>
+              <button type="button" class="teacher-tab" data-teacher-tab="add-material"><i data-lucide="file-plus" class="w-4 h-4"></i><span>Tambah Materi</span></button>
+              <button type="button" class="teacher-tab" data-teacher-tab="add-video"><i data-lucide="video" class="w-4 h-4"></i><span>Tambah Video</span></button>
+              <p class="t-group">Data</p>
+              <button type="button" class="teacher-tab" data-teacher-tab="export-data"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Ekspor Excel</span></button>
+            </nav>
+          </aside>
+          <div class="t-content">
 
         <!-- Tab Rekap Absen Harian -->
         <section id="rekap-absen" class="teacher-tab-panel active mt-6">
@@ -1930,40 +1930,27 @@ end</pre>
             </div>
           </div>
         </section>
+          </div><!-- /t-content -->
+        </div><!-- /t-layout -->
       </section>
     </main>
-
-    <!-- FOOTER KEPEMILIKAN & IDENTITAS PENGEMBANG -->
-    <footer class="mt-16 border-t border-sky-100 bg-slate-900 text-sky-100 py-10 no-print">
-      <div class="w-full max-w-6xl mx-auto px-5">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-          <div class="space-y-2">
-            <div class="flex items-center justify-center md:justify-start gap-2 text-white font-extrabold text-lg">
-              <i data-lucide="code-2" class="w-5 h-5 text-sky-400"></i>
-              <span>Media Pembelajaran Informatika Kelas 9</span>
-            </div>
-            <p class="text-xs text-slate-400 max-w-md leading-relaxed">
-              Dikembangkan sebagai media pembelajaran interaktif berbasis Kurikulum Merdeka. Hak Cipta & Pengembang Utama oleh <strong class="text-sky-300">Wahyudin Anzatullah</strong>.
-            </p>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-center gap-4 text-xs font-semibold text-slate-300">
-            <div class="flex items-center gap-2 bg-slate-800/90 px-3.5 py-2 rounded-full border border-slate-700">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="text-emerald-300">Sistem Active & Connected</span>
-            </div>
-            <p>© 2026 <strong class="text-white">Wahyudin Anzatullah</strong>. All Rights Reserved.</p>
+    <footer class="site-footer no-print">
+      <div class="site-footer-in">
+        <div class="site-footer-id">
+          <img src="assets/images/logo-sekolah.png" alt="Logo SMP Negeri 1 Baubau" width="40" height="48">
+          <div>
+            <b>Jelajah Biner • SMP Negeri 1 Baubau</b>
+            <p>Media pembelajaran Informatika Kelas 9, Kurikulum Merdeka. Pengembang: <strong>Wahyudin Anzatullah</strong>.</p>
           </div>
         </div>
-
-        <div class="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>Semoga media interaktif ini bermanfaat untuk proses belajar mengajar Informatika.</p>
-          <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-white flex items-center gap-1.5 transition bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-slate-300 border border-slate-700">
-            <i data-lucide="arrow-up" class="w-4 h-4"></i> Ke Atas
-          </button>
+        <div class="site-footer-meta">
+          <span class="dot-live"></span><span>Terhubung</span>
+          <span>© 2026 Wahyudin Anzatullah</span>
+          <button type="button" class="btn-ghost btn-ghost-dark" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i data-lucide="arrow-up" class="w-4 h-4"></i> Ke atas</button>
         </div>
       </div>
     </footer>
+
 
     <!-- Hak Cipta Khusus Tampilan Cetak (Print Only) -->
     <div class="hidden print:block text-center text-xs text-slate-600 mt-10 pt-4 border-t">
@@ -2039,16 +2026,69 @@ end</pre>
     <div id="toast" class="toast fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 px-4 py-3 text-white shadow-xl"></div>
   </div>
 
-  <!-- FIREBASE INTEGRATION SCRIPT -->
-  <div id="auth-gate" class="ag-wrap"><div class="ag-card"><div class="ag-brand">🔬<b>Media Pembelajaran Informatika 9</b><small>Masuk atau buat akun untuk mulai belajar</small></div>
-<div class="ag-tabs"><button type="button" data-t="login" class="on">Masuk</button><button type="button" data-t="reg">Buat Akun</button></div>
-<form id="ag-form" autocomplete="off"><div id="ag-reg1" hidden><input id="ag-nama" placeholder="Nama lengkap" maxlength="50"><input id="ag-kelas" placeholder="Kelas (contoh: IX-A)" maxlength="15"></div>
-<input id="ag-user" placeholder="Username (huruf kecil/angka)" maxlength="20"><input id="ag-pass" type="password" placeholder="Kata sandi (min. 6 karakter)"><input id="ag-pass2" type="password" placeholder="Ulangi kata sandi" hidden>
-<p id="ag-msg"></p><button class="ag-btn" id="ag-submit" type="submit">Masuk</button></form><button id="ag-guru" type="button" class="ag-link">Saya Guru →</button></div></div>
-<div id="akun-modal" class="ag-wrap" hidden><div class="ag-card" style="max-width:34rem"><div class="ak-top"><div class="ak-av" id="ak-av"></div><div><b id="ak-nama"></b><small id="ak-sub"></small></div></div>
-<div class="pb-bar"><i id="ak-bar"></i></div><p id="ak-pct" class="ak-pct"></p><table id="ak-tbl" class="ak-tbl"></table>
-<p id="ak-lock" class="ak-lock"></p><fieldset id="ak-edit" disabled><legend>Edit Profil</legend><input id="ak-n" placeholder="Nama" maxlength="50"><input id="ak-k" placeholder="Kelas" maxlength="15"><label class="ak-file">📷 Pilih foto profil<input id="ak-foto" type="file" accept="image/*" hidden></label><button type="button" id="ak-save" class="ag-btn">Simpan Profil</button></fieldset>
-<div class="ak-row"><button type="button" id="ak-out" class="ag-link">Keluar</button><button type="button" id="ak-close" class="ag-btn" style="width:auto">Tutup</button></div></div></div>
+  <!-- ===== GERBANG LOGIN / DAFTAR ===== -->
+  <div id="auth-gate" class="ag-wrap" role="dialog" aria-modal="true" aria-labelledby="ag-title">
+    <div class="ag-shell">
+      <div class="ag-hero" aria-hidden="true">
+        <img class="ag-logo-app" src="assets/images/logo-app.png" alt="" width="96" height="96">
+        <h2>Jelajah Biner</h2>
+        <p>Belajar Informatika Kelas 9: data, algoritma, literasi digital, dan keamanan digital lewat kegiatan interaktif.</p>
+        <div class="ag-school"><img src="assets/images/logo-sekolah.png" alt="" width="38" height="45"><span>SMP Negeri 1 Baubau</span></div>
+        <ul><li>Materi + video per bab</li><li>Latihan soal TKA</li><li>Kumpulkan tugas &amp; diskusi dengan guru</li></ul>
+      </div>
+      <div class="ag-card">
+        <div class="ag-brand"><b id="ag-title">Selamat datang 👋</b><small>Masuk atau buat akun untuk mulai belajar</small></div>
+        <div class="ag-tabs" role="tablist"><button type="button" data-t="login" class="on">Masuk</button><button type="button" data-t="reg">Buat Akun</button></div>
+        <form id="ag-form" autocomplete="off">
+          <div id="ag-reg1" hidden>
+            <label class="ag-label" for="ag-nama">Nama lengkap</label>
+            <input id="ag-nama" placeholder="Contoh: Budi Santoso" maxlength="50">
+            <label class="ag-label" for="ag-kelas">Kelas</label>
+            <select id="ag-kelas"><option value="">-- Pilih kelas --</option><option value="9.1">Kelas 9.1</option><option value="9.2">Kelas 9.2</option><option value="9.3">Kelas 9.3</option><option value="9.4">Kelas 9.4</option><option value="9.5">Kelas 9.5</option><option value="9.6">Kelas 9.6</option><option value="9.7">Kelas 9.7</option><option value="9.8">Kelas 9.8</option><option value="9.9">Kelas 9.9</option><option value="9.10">Kelas 9.10</option><option value="9.11">Kelas 9.11</option></select>
+          </div>
+          <label class="ag-label" for="ag-user">Username</label>
+          <input id="ag-user" placeholder="huruf kecil / angka" maxlength="20" autocapitalize="none">
+          <label class="ag-label" for="ag-pass">Kata sandi</label>
+          <input id="ag-pass" type="password" placeholder="Minimal 6 karakter">
+          <input id="ag-pass2" type="password" placeholder="Ulangi kata sandi" hidden>
+          <p id="ag-msg" role="alert"></p>
+          <button class="ag-btn" id="ag-submit" type="submit">Masuk</button>
+        </form>
+        <button id="ag-guru" type="button" class="ag-link">Saya Guru →</button>
+        <button type="button" class="ag-install" data-install><i data-lucide="download" class="w-4 h-4"></i> Pasang aplikasi di HP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AKUN SAYA ===== -->
+  <div id="akun-modal" class="ag-wrap" hidden role="dialog" aria-modal="true" aria-label="Akun saya">
+    <div class="ag-card" style="max-width:34rem">
+      <div class="ak-top"><div class="ak-av" id="ak-av"></div><div><b id="ak-nama"></b><small id="ak-sub"></small></div></div>
+      <div class="pb-bar"><i id="ak-bar"></i></div><p id="ak-pct" class="ak-pct"></p>
+      <table id="ak-tbl" class="ak-tbl"></table>
+      <p id="ak-lock" class="ak-lock"></p>
+      <fieldset id="ak-edit" disabled><legend>Edit Profil</legend>
+        <input id="ak-n" placeholder="Nama" maxlength="50">
+        <select id="ak-k"><option value="">-- Pilih kelas --</option><option value="9.1">Kelas 9.1</option><option value="9.2">Kelas 9.2</option><option value="9.3">Kelas 9.3</option><option value="9.4">Kelas 9.4</option><option value="9.5">Kelas 9.5</option><option value="9.6">Kelas 9.6</option><option value="9.7">Kelas 9.7</option><option value="9.8">Kelas 9.8</option><option value="9.9">Kelas 9.9</option><option value="9.10">Kelas 9.10</option><option value="9.11">Kelas 9.11</option></select>
+        <label class="ak-file">📷 Pilih foto profil<input id="ak-foto" type="file" accept="image/*" hidden></label>
+        <button type="button" id="ak-save" class="ag-btn">Simpan Profil</button>
+      </fieldset>
+      <div class="ak-row"><button type="button" id="ak-out" class="ag-link">Keluar</button><button type="button" id="ak-close" class="ag-btn" style="width:auto">Tutup</button></div>
+    </div>
+  </div>
+  <!-- ===== PASANG APLIKASI ===== -->
+  <div id="install-modal" class="ag-wrap" hidden role="dialog" aria-modal="true" aria-labelledby="inst-title">
+    <div class="ag-card inst-card">
+      <div class="inst-head"><img src="assets/images/logo-app.png" alt="" width="64" height="64"><div><b id="inst-title">Pasang Jelajah Biner</b><small>Buka langsung dari layar utama, seperti aplikasi biasa.</small></div></div>
+      <ol id="inst-steps" class="inst-steps"></ol>
+      <p class="inst-note" id="inst-note"></p>
+      <div class="inst-actions">
+        <button type="button" id="inst-copy" class="btn-ghost"><i data-lucide="link" class="w-4 h-4"></i> Salin tautan</button>
+        <button type="button" id="inst-share" class="btn-ghost" hidden><i data-lucide="share-2" class="w-4 h-4"></i> Bagikan</button>
+        <button type="button" id="inst-close" class="ag-btn" style="width:auto;margin-left:auto">Tutup</button>
+      </div>
+    </div>
+  </div>
   <script src="script.js"></script>
 </body>
 </html>

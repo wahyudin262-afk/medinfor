@@ -1057,6 +1057,7 @@ end</div>
         document.getElementById("access-overlay").classList.add("hidden");
         msgEl.textContent = "";
         isTeacher = true;
+        window.__isTeacher = true;
         initTeacherListeners();
         switchMode("teacher");
         showToast("Akses Guru Berhasil!");
@@ -2132,7 +2133,7 @@ end</div>
       let myTaskCount = 0;
 
       if (snapshot.empty) {
-        teacherContainer.innerHTML = "<p class='text-sm text-slate-500'>Belum ada siswa yang mengirim tugas praktik.</p>";
+        teacherContainer.innerHTML = "<div class='t-empty'>Belum ada siswa yang mengirim tugas praktik.</div>";
       }
 
       snapshot.forEach((docSnap) => {
@@ -2145,31 +2146,31 @@ end</div>
           card.className = "p-4 rounded-xl border bg-slate-50 text-sm";
           card.innerHTML = `
             <div class="flex justify-between font-bold">
-              <span class="text-teal-800">${d.topic}</span>
+              <span class="text-teal-800">${esc(d.topic)}</span>
               ${d.grade ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg text-xs">Nilai: ${d.grade}</span>` : `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg text-xs">Belum Dinilai</span>`}
             </div>
-            <a href="${d.link}" target="_blank" class="text-xs text-sky-600 underline block mt-1 truncate">${d.link}</a>
-            ${d.teacherFeedback ? `<p class="mt-2 text-xs bg-white p-2 rounded border text-slate-700"><strong>Catatan Guru:</strong> ${d.teacherFeedback}</p>` : ''}
+            <a href="${safeUrl(d.link)}" rel="noopener noreferrer" target="_blank" class="text-xs text-sky-600 underline block mt-1 truncate">${esc(d.link)}</a>
+            ${d.teacherFeedback ? `<p class="mt-2 text-xs bg-white p-2 rounded border text-slate-700"><strong>Catatan Guru:</strong> ${esc(d.teacherFeedback)}</p>` : ''}
           `;
           historyContainer.appendChild(card);
         }
 
         const tCard = document.createElement("div");
-        tCard.className = "p-4 rounded-xl border bg-white shadow-sm space-y-2";
+        tCard.className = "t-row col";
         tCard.innerHTML = `
           <div class="flex justify-between items-start">
             <div>
-              <p class="font-bold text-slate-900">${d.studentName} <span class="text-xs bg-violet-100 text-violet-800 px-2 py-0.5 rounded-full ml-1">${d.studentClass}</span></p>
-              <p class="text-xs font-bold text-teal-700 mt-1">${d.topic}</p>
+              <p class="t-name">${esc(d.studentName)} <span class="pill pill-violet">${esc(d.studentClass)}</span></p>
+              <p class="t-meta" style="color:var(--accent-d);font-weight:700">${esc(d.topic)}</p>
             </div>
-            <button data-id="${id}" class="btn-del-tugas text-rose-600 text-xs font-bold hover:underline">Hapus</button>
+            <button data-id="${id}" class="btn-del-tugas btn-danger-text">Hapus</button>
           </div>
-          <a href="${d.link}" target="_blank" class="text-xs text-sky-600 underline block truncate">${d.link}</a>
-          <p class="text-xs text-slate-600 italic">"${d.notes || '-'}"</p>
+          <a href="${safeUrl(d.link)}" rel="noopener noreferrer" target="_blank" class="text-xs text-sky-600 underline block truncate">${esc(d.link)}</a>
+          <p class="text-xs text-slate-600 italic">"${esc(d.notes || '-')}"</p>
           <div class="pt-2 border-t flex flex-wrap gap-2 items-center">
-            <input type="number" id="grade-input-${id}" value="${d.grade || ''}" placeholder="Nilai (0-100)" class="border rounded-lg px-2 py-1 text-xs w-28">
-            <input type="text" id="fb-input-${id}" value="${d.teacherFeedback || ''}" placeholder="Feedback guru..." class="border rounded-lg px-2 py-1 text-xs flex-1">
-            <button data-id="${id}" class="btn-save-grade bg-violet-700 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-violet-800">Simpan Nilai</button>
+            <input type="number" id="grade-input-${id}" value="${esc(d.grade || '')}" placeholder="Nilai (0-100)" class="border rounded-lg px-2 py-1 text-xs w-28">
+            <input type="text" id="fb-input-${id}" value="${esc(d.teacherFeedback || '')}" placeholder="Feedback guru..." class="border rounded-lg px-2 py-1 text-xs flex-1">
+            <button data-id="${id}" class="btn-save-grade bg-violet-700 text-white px-3 py-2 rounded-lg text-xs font-bold hover:bg-violet-800">Simpan Nilai</button>
           </div>
         `;
         teacherContainer.appendChild(tCard);
@@ -2207,6 +2208,62 @@ end</div>
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    // Helper keamanan: semua data buatan pengguna wajib di-escape sebelum masuk innerHTML
+    const esc = escapeForumHtml;
+    function safeUrl(u) {
+      try { const x = new URL(String(u || ""), location.href); return /^https?:$/.test(x.protocol) ? x.href : "#"; }
+      catch (e) { return "#"; }
+    }
+
+    // ===== Avatar forum =====
+    // Foto profil tidak disalin ke tiap komentar (dokumen Firestore maks. 1 MB). Komentar hanya menyimpan ID
+    // pengguna; fotonya diambil sekali dari koleksi publik "profil_publik" lalu disimpan di memori.
+    const SCHOOL_LOGO = "assets/images/logo-sekolah.png";
+    const avCache = new Map();
+    const avPending = new Set();
+    function safeImg(u) { return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u || "") ? u : ""; }
+    function currentUserId() { return isTeacher ? "guru" : (localStorage.getItem("akun_session") || ""); }
+    function avatarInner(id, name) {
+      const f = avCache.get(id);
+      if (f) return `<img src="${f}" alt="" loading="lazy">`;
+      if (id === "guru") return `<img src="${SCHOOL_LOGO}" alt="" class="av-logo">`;
+      return `<b>${esc((String(name || "?").trim()[0] || "?").toUpperCase())}</b>`;
+    }
+    function avatarHtml(id, name, size) {
+      return `<span class="av av-${size}${id === "guru" ? " av-guru" : ""}" data-av="${esc(id)}" data-name="${esc(name)}">${avatarInner(id, name)}</span>`;
+    }
+    function refreshAvatars() {
+      document.querySelectorAll(".av[data-av]").forEach(el => { el.innerHTML = avatarInner(el.dataset.av, el.dataset.name || ""); });
+    }
+    async function loadAvatars(ids) {
+      const need = [...new Set(ids)].filter(i => i && !avCache.has(i) && !avPending.has(i));
+      if (!need.length) return;
+      need.forEach(i => avPending.add(i));
+      await Promise.all(need.map(async (i) => {
+        try { const sn = await getDoc(doc(db, "profil_publik", i)); avCache.set(i, sn.exists() ? safeImg(sn.data().foto) : ""); }
+        catch (e) { avCache.set(i, ""); }
+        finally { avPending.delete(i); }
+      }));
+      refreshAvatars();
+    }
+    window.__setAvatar = (id, foto) => { avCache.set(id, safeImg(foto)); refreshAvatars(); };
+    function setForumMeAvatar() {
+      const el = document.getElementById("forum-me-av"); if (!el) return;
+      const id = currentUserId();
+      el.dataset.av = id; el.dataset.name = isTeacher ? "Guru" : (localStorage.getItem("student_name") || "?");
+      el.className = "av av-lg" + (isTeacher ? " av-guru" : "");
+      loadAvatars([id]); refreshAvatars();
+    }
+    window.__forumMe = setForumMeAvatar;
+    function fmtForumTime(ts) {
+      try {
+        const dt = ts && ts.toDate ? ts.toDate() : (ts instanceof Date ? ts : (typeof ts === "number" || typeof ts === "string" ? new Date(ts) : null));
+        return dt ? dt.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "";
+      } catch (e) { return ""; }
+    }
+    function tsMillis(ts) { try { return ts && ts.toMillis ? ts.toMillis() : (ts instanceof Date ? ts.getTime() : (typeof ts === "string" ? Date.parse(ts) || 0 : (+ts || 0))); } catch (e) { return 0; } }
+    const isGuruName = (n) => String(n || "").trim().toUpperCase() === "GURU INFORMATIKA";
 
     function getCurrentForumUserKey() {
       if (isTeacher) return "GURU INFORMATIKA";
@@ -2249,7 +2306,8 @@ end</div>
 
       try {
         await addDoc(collection(db, "forum_diskusi"), {
-          author: `${author} (${cls})`,
+          author: isTeacher ? "GURU INFORMATIKA" : `${author} (${cls})`,
+          authorId: currentUserId(),
           message,
           replies: [],
           reactions: {},
@@ -2274,11 +2332,19 @@ end</div>
       const replyEmoticons = ["😊", "👍", "👏", "🤔", "💡", "🙏", "😂", "🔥"];
       const currentUserKey = getCurrentForumUserKey();
 
-      snapshot.forEach((docSnap) => {
+      const draftReplies = {};
+      document.querySelectorAll("[id^='reply-input-']").forEach(el => { if (el.value) draftReplies[el.id] = el.value; });
+      const docsSorted = [...snapshot.docs].sort((a, b) => tsMillis(b.data().timestamp) - tsMillis(a.data().timestamp));
+      const avatarIds = [];
+      setForumMeAvatar();
+
+      docsSorted.forEach((docSnap) => {
         const d = docSnap.data();
         const id = docSnap.id;
-        const postDiv = document.createElement("div");
-        postDiv.className = "p-4 rounded-xl bg-white border border-sky-100 shadow-sm space-y-2.5";
+        const postDiv = document.createElement("article");
+        postDiv.className = "fp";
+        const authorId = d.authorId || (isGuruName(d.author) ? "guru" : "");
+        avatarIds.push(authorId);
 
         // Render Tombol Reaksi Cepat + Counter
         const reactionsMap = d.reactions && typeof d.reactions === "object" ? d.reactions : {};
@@ -2307,45 +2373,47 @@ end</div>
           `;
         }).join("");
 
-        // Render Balasan Diskusi
+        // Render Balasan Diskusi (dengan avatar)
         let repliesHtml = "";
         if (d.replies && d.replies.length > 0) {
-          repliesHtml = `<div class="ml-4 pl-3 border-l-2 border-sky-200 space-y-1 mt-2">` + 
-            d.replies.map(r => `<p class="text-xs text-slate-700"><strong class="text-sky-800">${escapeForumHtml(r.sender)}:</strong> ${escapeForumHtml(r.text)}</p>`).join("") +
-            `</div>`;
+          repliesHtml = `<div class="fr-list">` + d.replies.map(r => {
+            const rid = r.senderId || (isGuruName(r.sender) ? "guru" : "");
+            avatarIds.push(rid);
+            const guru = rid === "guru";
+            return `<div class="fr">${avatarHtml(rid, r.sender, "sm")}<div class="fr-body"><div class="fr-meta"><b>${esc(guru ? "Guru Informatika" : r.sender)}</b>${guru ? '<span class="role-badge">Guru</span>' : ""}<small>${esc(fmtForumTime(r.time))}</small></div><p>${esc(r.text)}</p></div></div>`;
+          }).join("") + `</div>`;
         }
 
         const emojiPickerHtml = replyEmoticons
-          .map(em => `<button type="button" data-id="${id}" data-emoji="${em}" class="btn-reply-emoji text-base hover:bg-white rounded px-1.5 py-0.5 transition">${em}</button>`)
+          .map(em => `<button type="button" data-id="${id}" data-emoji="${em}" class="btn-reply-emoji">${em}</button>`)
           .join("");
+        const guruPost = authorId === "guru";
 
         postDiv.innerHTML = `
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-extrabold text-sky-900">${escapeForumHtml(d.author)}</span>
-            ${isTeacher ? `<button data-id="${id}" class="btn-del-post text-rose-500 text-xs font-bold hover:underline">Hapus</button>` : ''}
-          </div>
-          <p class="text-sm text-slate-800 whitespace-pre-line">${escapeForumHtml(d.message)}</p>
-
-          <!-- Bar Reaksi Emoticon Cepat -->
-          <div class="flex flex-wrap items-center gap-1.5 pt-1">
-            ${reactionButtonsHtml}
-          </div>
-
-          ${repliesHtml}
-
-          <div class="pt-2 border-t border-slate-100">
-            <div id="reply-emoji-picker-${id}" class="hidden mb-1.5 flex flex-wrap gap-1 bg-sky-50 border border-sky-200 rounded-lg p-1.5">
-              ${emojiPickerHtml}
+          <div class="fp-head">
+            ${avatarHtml(authorId, d.author, "md")}
+            <div class="fp-who">
+              <b>${esc(guruPost ? "Guru Informatika" : d.author)}${guruPost ? '<span class="role-badge">Guru</span>' : ""}</b>
+              <small>${esc(fmtForumTime(d.timestamp))}</small>
             </div>
-            <div class="flex gap-2">
-              <button type="button" data-id="${id}" class="btn-toggle-reply-emoji border border-slate-200 bg-slate-50 hover:bg-sky-50 px-2.5 py-1 rounded-lg text-sm" title="Pilih Emoticon">😊</button>
-              <input type="text" id="reply-input-${id}" placeholder="Tulis balasan..." class="border rounded-lg px-2.5 py-1 text-xs flex-1">
-              <button data-id="${id}" class="btn-send-reply bg-sky-100 text-sky-800 px-3 py-1 rounded-lg text-xs font-bold hover:bg-sky-200">Balas</button>
+            ${isTeacher ? `<button data-id="${id}" class="btn-del-post btn-danger-text">Hapus</button>` : ""}
+          </div>
+          <p class="fp-msg">${esc(d.message)}</p>
+          <div class="fp-react">${reactionButtonsHtml}</div>
+          ${repliesHtml}
+          <div class="fp-reply">
+            <div id="reply-emoji-picker-${id}" class="reply-picker hidden">${emojiPickerHtml}</div>
+            <div class="fp-reply-row">
+              <button type="button" data-id="${id}" class="btn-toggle-reply-emoji" title="Pilih Emoticon" aria-label="Pilih emoticon">😊</button>
+              <input type="text" id="reply-input-${id}" placeholder="Tulis balasan..." aria-label="Tulis balasan">
+              <button data-id="${id}" class="btn-send-reply">Balas</button>
             </div>
           </div>
         `;
         container.appendChild(postDiv);
       });
+      Object.keys(draftReplies).forEach(k => { const el = document.getElementById(k); if (el) el.value = draftReplies[k]; });
+      loadAvatars(avatarIds);
 
       // Event Klik Reaksi Emoticon Cepat (Toggle)
       document.querySelectorAll(".btn-react-post").forEach(btn => {
@@ -2392,14 +2460,12 @@ end</div>
           if (!text.trim()) return;
 
           const senderName = isTeacher ? "GURU INFORMATIKA" : (localStorage.getItem("student_name") || "Siswa");
-          const docRef = doc(db, "forum_diskusi", id);
-          const snap = await getDoc(docRef);
-          const currentReplies = snap.exists() ? (snap.data().replies || []) : [];
-
-          currentReplies.push({ sender: senderName, text });
-          await updateDoc(docRef, { replies: currentReplies });
-          input.value = "";
-          showToast("Balasan ditambahkan!");
+          try {
+            // arrayUnion = atomik, dua orang membalas bersamaan tidak saling menimpa
+            await updateDoc(doc(db, "forum_diskusi", id), { replies: arrayUnion({ sender: senderName, senderId: currentUserId(), text, time: Date.now() }) });
+            input.value = "";
+            showToast("Balasan ditambahkan!");
+          } catch (err) { showToast("Gagal membalas: " + err.message); }
         };
       });
 
@@ -2411,6 +2477,24 @@ end</div>
         };
       });
     });
+
+    // FOTO PROFIL GURU (tampil di forum; bila belum ada, dipakai logo sekolah)
+    document.getElementById("t-foto").onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const im = new Image();
+      im.onload = async () => {
+        const c = document.createElement("canvas"); c.width = c.height = 160;
+        const m = Math.min(im.width, im.height);
+        c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 160, 160);
+        const foto = c.toDataURL("image/jpeg", 0.8);
+        try {
+          await setDoc(doc(db, "profil_publik", "guru"), { nama: "Guru Informatika", foto, updatedAt: Date.now() });
+          window.__setAvatar("guru", foto); showToast("Foto profil guru diperbarui");
+        } catch (err) { showToast("Gagal menyimpan foto: " + err.message); }
+      };
+      im.src = URL.createObjectURL(f); e.target.value = "";
+    };
+    loadAvatars(["guru"]);
 
     // MATERI & VIDEO TAMBAHAN GURU
     document.getElementById("material-form").onsubmit = async (e) => {
@@ -2447,8 +2531,8 @@ end</div>
       tList.innerHTML = "";
 
       if (snap.empty) {
-        sList.innerHTML = "<p class='text-sm text-slate-500'>Belum ada materi tambahan.</p>";
-        tList.innerHTML = "<p class='text-sm text-slate-500'>Belum ada materi tambahan.</p>";
+        sList.innerHTML = "<div class='t-empty'>Belum ada materi tambahan.</div>";
+        tList.innerHTML = "<div class='t-empty'>Belum ada materi tambahan.</div>";
         return;
       }
 
@@ -2459,19 +2543,19 @@ end</div>
         const sc = document.createElement("div");
         sc.className = "card";
         sc.innerHTML = `
-          <span class="text-xs font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">${d.category}</span>
-          <h4 class="font-extrabold text-lg mt-2">${d.title}</h4>
-          <p class="mt-1 text-slate-600 text-sm">${d.description}</p>
+          <span class="text-xs font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">${esc(d.category)}</span>
+          <h4 class="font-extrabold text-lg mt-2">${esc(d.title)}</h4>
+          <p class="mt-1 text-slate-600 text-sm">${esc(d.description)}</p>
         `;
         sList.appendChild(sc);
 
         const tc = document.createElement("div");
-        tc.className = "p-4 rounded-xl border bg-slate-50 flex justify-between items-start gap-4";
+        tc.className = "t-row";
         tc.innerHTML = `
           <div>
-            <span class="text-xs font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">${d.category}</span>
-            <h4 class="font-bold text-slate-900 mt-1">${d.title}</h4>
-            <p class="text-xs text-slate-600 mt-1">${d.description}</p>
+            <span class="text-xs font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">${esc(d.category)}</span>
+            <h4 class="font-bold text-slate-900 mt-1">${esc(d.title)}</h4>
+            <p class="text-xs text-slate-600 mt-1">${esc(d.description)}</p>
           </div>
           <button data-id="${id}" class="btn-del-mat bg-rose-100 text-rose-700 font-bold text-xs px-3 py-1.5 rounded-lg hover:bg-rose-200 shrink-0">Hapus</button>
         `;
@@ -2495,8 +2579,8 @@ end</div>
       tList.innerHTML = "";
 
       if (snap.empty) {
-        sList.innerHTML = "<p class='text-sm text-slate-500'>Belum ada video tambahan.</p>";
-        tList.innerHTML = "<p class='text-sm text-slate-500'>Belum ada video tambahan.</p>";
+        sList.innerHTML = "<div class='t-empty'>Belum ada video tambahan.</div>";
+        tList.innerHTML = "<div class='t-empty'>Belum ada video tambahan.</div>";
         return;
       }
 
@@ -2508,19 +2592,19 @@ end</div>
         const sc = document.createElement("div");
         sc.className = "card";
         sc.innerHTML = `
-          <h4 class="font-extrabold text-lg mb-2">${d.title}</h4>
+          <h4 class="font-extrabold text-lg mb-2">${esc(d.title)}</h4>
           <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-900">
-            <iframe class="w-full h-full" src="${embedUrl}" title="${d.title}" frameborder="0" allowfullscreen></iframe>
+            <iframe class="w-full h-full" src="${esc(embedUrl)}" title="${esc(d.title)}" frameborder="0" allowfullscreen></iframe>
           </div>
         `;
         sList.appendChild(sc);
 
         const tc = document.createElement("div");
-        tc.className = "p-4 rounded-xl border bg-slate-50 flex justify-between items-center gap-4";
+        tc.className = "t-row";
         tc.innerHTML = `
           <div>
-            <h4 class="font-bold text-slate-900">${d.title}</h4>
-            <p class="text-xs text-sky-600 truncate max-w-md">${d.url}</p>
+            <h4 class="font-bold text-slate-900">${esc(d.title)}</h4>
+            <p class="text-xs text-sky-600 truncate max-w-md">${esc(d.url)}</p>
           </div>
           <button data-id="${id}" class="btn-del-vid bg-rose-100 text-rose-700 font-bold text-xs px-3 py-1.5 rounded-lg hover:bg-rose-200 shrink-0">Hapus</button>
         `;
@@ -2547,20 +2631,19 @@ end</div>
         const container = document.getElementById("rekap-absen-container");
         container.innerHTML = "";
         if (snap.empty) {
-          container.innerHTML = "<p class='text-sm text-slate-500'>Belum ada absen harian siswa.</p>";
+          container.innerHTML = "<div class='t-empty'>Belum ada absen harian siswa.</div>";
           return;
         }
-        const tsOf = (x) => { const t = x.data().timestamp; return t && t.toMillis ? t.toMillis() : (t ? +new Date(t) : 0); };
-        snap.docs.slice().sort((a, b) => tsOf(b) - tsOf(a)).forEach(docSnap => {
+        snap.forEach(docSnap => {
           const d = docSnap.data();
           const item = document.createElement("div");
-          item.className = "p-4 rounded-xl border bg-slate-50 flex justify-between items-center";
+          item.className = "t-row";
           item.innerHTML = `
             <div>
-              <p class="font-bold text-slate-900">${d.studentName} <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full ml-1">${d.studentClass}</span></p>
-              <p class="text-xs text-slate-500 mt-1">Waktu Absen: ${d.timeString}</p>
+              <p class="t-name">${esc(d.studentName)} <span class="pill pill-green">${esc(d.studentClass)}</span></p>
+              <p class="t-meta">Waktu absen: ${esc(d.timeString)}</p>
             </div>
-            <button data-id="${docSnap.id}" class="btn-del-absen text-rose-600 text-xs font-bold hover:underline">Hapus</button>
+            <button data-id="${docSnap.id}" class="btn-del-absen btn-danger-text">Hapus</button>
           `;
           container.appendChild(item);
         });
@@ -2577,27 +2660,27 @@ end</div>
         const container = document.getElementById("rekap-ulangan-container");
         container.innerHTML = "";
         if (snap.empty) {
-          container.innerHTML = "<p class='text-sm text-slate-500'>Belum ada hasil nilai Latihan Soal (TKA).</p>";
+          container.innerHTML = "<div class='t-empty'>Belum ada hasil nilai Latihan Soal (TKA).</div>";
           return;
         }
         snap.forEach(docSnap => {
           const d = docSnap.data();
           const hasEssays = Array.isArray(d.essayAnswers) && d.essayAnswers.length > 0;
           const essayHtml = hasEssays
-            ? `<details class="mt-2 bg-white p-2.5 rounded-lg border text-xs"><summary class="font-bold text-violet-800 cursor-pointer">Lihat ${d.essayAnswers.length} Jawaban Essay Siswa</summary><div class="mt-2 space-y-2">${d.essayAnswers.map(ea => `<div class="border-b pb-1"><p class="font-bold">${ea.title}</p><p class="text-slate-700">${ea.studentAnswer}</p></div>`).join("")}</div></details>`
+            ? `<details class="mt-2 bg-white p-2.5 rounded-lg border text-xs"><summary class="font-bold text-violet-800 cursor-pointer">Lihat ${d.essayAnswers.length} Jawaban Essay Siswa</summary><div class="mt-2 space-y-2">${d.essayAnswers.map(ea => `<div class="border-b pb-1"><p class="font-bold">${esc(ea.title)}</p><p class="text-slate-700">${esc(ea.studentAnswer)}</p></div>`).join("")}</div></details>`
             : "";
 
           const item = document.createElement("div");
-          item.className = "p-4 rounded-xl border bg-slate-50";
+          item.className = "t-row col";
           item.innerHTML = `
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap justify-between items-center gap-3">
               <div>
-                <p class="font-bold text-slate-900">${d.studentName} <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full ml-1">${d.studentClass}</span></p>
-                <p class="text-xs text-slate-600 mt-1">${d.babTitle}</p>
+                <p class="t-name">${esc(d.studentName)} <span class="pill pill-amber">${esc(d.studentClass)}</span></p>
+                <p class="t-meta">${esc(d.babTitle)}</p>
               </div>
               <div class="flex items-center gap-3">
-                <span class="text-xl font-extrabold ${d.score >= 75 ? 'text-emerald-600' : 'text-rose-600'}">Nilai PG: ${d.score}</span>
-                <button data-id="${docSnap.id}" class="btn-del-ul text-rose-600 text-xs font-bold hover:underline">Hapus</button>
+                <span class="score ${d.score >= 75 ? 'ok' : 'low'}">Nilai PG: ${esc(d.score)}</span>
+                <button data-id="${docSnap.id}" class="btn-del-ul btn-danger-text">Hapus</button>
               </div>
             </div>
             ${essayHtml}
@@ -2617,20 +2700,21 @@ end</div>
         const container = document.getElementById("rekap-siswa-container");
         container.innerHTML = "";
         if (snap.empty) {
-          container.innerHTML = "<p class='text-sm text-slate-500'>Belum ada refleksi siswa.</p>";
+          container.innerHTML = "<div class='t-empty'>Belum ada refleksi siswa.</div>";
           return;
         }
         snap.forEach(docSnap => {
           const d = docSnap.data();
           const item = document.createElement("div");
-          item.className = "p-4 rounded-xl border bg-slate-50 flex justify-between items-start gap-4";
+          item.className = "t-row";
+          item.style.alignItems = "flex-start";
           item.innerHTML = `
-            <div>
-              <p class="font-bold text-slate-900">${d.studentName} <span class="text-xs bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full ml-1">${d.studentClass}</span></p>
-              <p class="text-xs font-bold text-violet-700 mt-1">${d.babTitle}</p>
-              <p class="text-sm text-slate-700 mt-1">"${d.notes}"</p>
+            <div style="flex:1;min-width:14rem">
+              <p class="t-name">${esc(d.studentName)} <span class="pill pill-sky">${esc(d.studentClass)}</span></p>
+              <p class="t-meta" style="color:var(--guru);font-weight:700">${esc(d.babTitle)}</p>
+              <p class="text-sm text-slate-700 mt-1">“${esc(d.notes)}”</p>
             </div>
-            <button data-id="${docSnap.id}" class="btn-del-ans text-rose-600 text-xs font-bold hover:underline">Hapus</button>
+            <button data-id="${docSnap.id}" class="btn-del-ans btn-danger-text">Hapus</button>
           `;
           container.appendChild(item);
         });
@@ -2897,7 +2981,24 @@ end</div>
 const {getApp} = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
 const {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,collection} = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
 const db=getFirestore(getApp()),$=id=>document.getElementById(id),KEY="akun_session",COL="akun_siswa";
-let me=null,unsub=null,mode="login",guruPending=false,foto="",kfOn=false;
+let me=null,unsub=null,mode="login",guruPending=false,foto="",kfOn=false,absenDone=false;
+/* Absen harian otomatis: tercatat sekali per akun per hari (ID dokumen deterministik, aman dari duplikat lintas perangkat) */
+/* Salinan publik minimal (nama + foto, TANPA hash sandi) agar foto tampil di forum tanpa membuka data akun */
+async function syncProfilPublik(){
+  if(!me||!me.foto)return;
+  const k="pp_"+me.id+"_"+me.foto.length;
+  if(localStorage.getItem(k))return;
+  try{await setDoc(doc(db,"profil_publik",me.id),{nama:me.nama,foto:me.foto,updatedAt:Date.now()});localStorage.setItem(k,"1")}catch(e){console.warn("Sinkron profil publik gagal:",e)}
+}
+async function autoAbsen(){
+  if(!me)return;
+  const ymd=new Date().toLocaleDateString("sv-SE"),id=ymd+"_"+me.id,ref=doc(db,"absen_harian",id);
+  try{
+    if((await getDoc(ref)).exists())return;
+    await setDoc(ref,{studentName:me.nama,studentClass:me.kelas,username:me.id,timeString:new Date().toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}),timestamp:new Date()});
+    toast("Absen hari ini tercatat ✅");
+  }catch(err){console.warn("Absen otomatis gagal:",err)}
+}
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sha=async t=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("inf9|"+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent("inf9|"+t)))}};
 const M=["m1","m2","m3"],prog=a=>Math.round(M.reduce((t,m)=>t+(((a.skor||{})[m]||0)>=70&&(a.konfirmasi||{})[m]?a.skor[m]:0),0)/3);
@@ -2905,24 +3006,19 @@ function toast(t){const e=document.createElement("div");e.className="ag-toast";e
 const msg=t=>$("ag-msg").textContent=t;
 const state=a=>M.map((m,i)=>{const sc=(a.skor||{})[m],k=(a.konfirmasi||{})[m];return{i:i+1,sc,k,ok:sc>=70&&k,txt:sc==null?"Belum dikerjakan":sc<70?"Nilai "+sc+" (min. 70)":k?"Nilai "+sc+" ✅ Dikonfirmasi":"Nilai "+sc+" ⏳ Menunggu guru"}});
 function render(){if(!me)return;const p=prog(me),st=state(me);
+ window.__setAvatar&&window.__setAvatar(me.id,me.foto||"");syncProfilPublik();
+ $("bar-name").textContent=me.nama.split(" ")[0];$("bar-av").innerHTML=me.foto?`<img src="${esc(me.foto)}" alt="">`:esc((me.nama[0]||"?").toUpperCase());
  localStorage.setItem("student_name",me.nama);localStorage.setItem("student_class",me.kelas);
  $("student-identity-display").textContent=me.nama+" ("+me.kelas+")";$("btn-edit-student").textContent="Akun Saya";
- $("pb-hello").textContent="Halo, "+me.nama.split(" ")[0]+"! 👋";$("pb-ring").textContent=p+"%";$("pb-ring").style.background="conic-gradient(#0d9488 "+p+"%,#e2e8f0 0)";
+ $("pb-hello").textContent="Halo, "+me.nama.split(" ")[0]+"! 👋";$("pb-ring").textContent=p+"%";$("pb-ring").style.background="conic-gradient(#7ee7da "+p+"%,rgba(255,255,255,.22) 0)";
  $("pb-nodes").innerHTML=st.map(x=>`<button type="button" class="pb-node ${x.ok?"done":""}" data-go="module${x.i}"><b>Bab ${x.i}</b><small>${x.txt}</small></button>`).join("")+`<button type="button" class="pb-node ${p>=70?"done":""}" id="pb-prof"><b>${p>=70?"🔓":"🔒"} Profil</b><small>${p>=70?"Terbuka! Edit profilmu":"Terbuka di progres 70%"}</small></button>`;
- $("ak-av").innerHTML=me.foto?`<img src="${me.foto}" alt="">`:esc(me.nama[0]||"?").toUpperCase();
+ $("ak-av").innerHTML=me.foto?`<img src="${esc(me.foto)}" alt="">`:esc(me.nama[0]||"?").toUpperCase();
  $("ak-nama").textContent=me.nama;$("ak-sub").textContent="@"+me.id+" • Kelas "+me.kelas;$("ak-bar").style.width=p+"%";$("ak-pct").textContent="Progres belajar: "+p+"%";
  $("ak-tbl").innerHTML="<tr><th>Bab</th><th>Status</th></tr>"+st.map(x=>`<tr><td>Bab ${x.i}</td><td>${x.txt}</td></tr>`).join("");
  $("ak-edit").disabled=p<70;$("ak-lock").className="ak-lock"+(p>=70?" ok":"");$("ak-lock").textContent=p>=70?"🔓 Profil terbuka. Kamu boleh mengedit data dan mengunggah foto.":"🔒 Edit profil & foto terbuka setelah progres 70%: nilai Bab 1, 2, 3 masing-masing ≥ 70 dan sudah dikonfirmasi guru."}
-let absenKey=null;
-async function autoAbsen(a){
- const now=new Date(),tgl=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Makassar"}).format(now),key=tgl+"_"+a.id;
- if(absenKey===key)return;absenKey=key;
- try{const ref=doc(db,"absen_harian",key),s=await getDoc(ref);if(s.exists())return;
-  await setDoc(ref,{studentName:a.nama,studentClass:a.kelas,username:a.id,tanggal:tgl,timeString:now.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Makassar"})+" WITA",timestamp:now});
-  toast("Absen hari ini tercatat otomatis ✅")}catch(err){absenKey=null;console.warn("Absen otomatis gagal:",err)}}
-function start(u){unsub&&unsub();unsub=onSnapshot(doc(db,COL,u),s=>{if(!s.exists()){out();return}me={id:u,...s.data()};render();gate();autoAbsen(me)},e=>console.warn(e))}
-function out(){unsub&&unsub();unsub=null;me=null;localStorage.removeItem(KEY);gate()}
-function gate(){const t=$("teacher-mode")&&$("teacher-mode").classList.contains("active"),pend=guruPending&&!$("access-overlay").classList.contains("hidden");if(guruPending&&!pend)guruPending=false;$("auth-gate").hidden=!!me||t||pend;$("student-modal").classList.add("hidden")}
+function start(u){unsub&&unsub();unsub=onSnapshot(doc(db,COL,u),s=>{if(!s.exists()){out();return}me={id:u,...s.data()};render();gate();if(!absenDone){absenDone=true;autoAbsen()}},e=>console.warn(e))}
+function out(){unsub&&unsub();unsub=null;me=null;absenDone=false;localStorage.removeItem(KEY);gate()}
+function gate(){const t=$("teacher-mode")&&$("teacher-mode").classList.contains("active"),pend=guruPending&&!$("access-overlay").classList.contains("hidden");if(guruPending&&!pend)guruPending=false;$("auth-gate").hidden=!!me||t||pend||!!window.__isTeacher;$("student-modal").classList.add("hidden")}
 setInterval(gate,400);
 document.querySelectorAll(".ag-tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.t;document.querySelectorAll(".ag-tabs button").forEach(x=>x.classList.toggle("on",x===b));$("ag-reg1").hidden=$("ag-pass2").hidden=mode!=="reg";$("ag-submit").textContent=mode==="reg"?"Buat Akun":"Masuk";msg("")});
 $("ag-form").onsubmit=async e=>{e.preventDefault();const u=$("ag-user").value.trim().toLowerCase(),p=$("ag-pass").value;
@@ -2937,12 +3033,14 @@ const open=()=>{if(me){$("ak-n").value=me.nama;$("ak-k").value=me.kelas;foto="";
 $("btn-akun").onclick=$("btn-edit-student").onclick=open;$("ak-close").onclick=()=>$("akun-modal").hidden=true;$("ak-out").onclick=()=>{$("akun-modal").hidden=true;out()};
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){const b=document.querySelector('.module-button[data-module="'+g.dataset.go+'"]');b&&b.click();return}if(e.target.closest("#pb-prof"))open()});
 $("ak-foto").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);foto=c.toDataURL("image/jpeg",.8);$("ak-av").innerHTML=`<img src="${foto}" alt="">`};im.src=URL.createObjectURL(f)};
-$("ak-save").onclick=async()=>{if(!me||prog(me)<70)return;const u={nama:$("ak-n").value.trim()||me.nama,kelas:$("ak-k").value.trim()||me.kelas};if(foto)u.foto=foto;try{await updateDoc(doc(db,COL,me.id),u);toast("Profil disimpan");$("akun-modal").hidden=true}catch(err){toast("Gagal: "+err.message)}};
+$("ak-save").onclick=async()=>{if(!me||prog(me)<70)return;const u={nama:$("ak-n").value.trim()||me.nama,kelas:$("ak-k").value.trim()||me.kelas};if(foto)u.foto=foto;try{await updateDoc(doc(db,COL,me.id),u);if(u.foto){await setDoc(doc(db,"profil_publik",me.id),{nama:u.nama,foto:u.foto,updatedAt:Date.now()});window.__setAvatar&&window.__setAvatar(me.id,u.foto)}toast("Profil disimpan");$("akun-modal").hidden=true}catch(err){toast("Gagal: "+err.message)}};
 window.addEventListener("bab-score",async e=>{if(!me)return;const m="m"+e.detail.bab,sc=Math.round(e.detail.score);if(sc<=((me.skor||{})[m]||0))return;try{await updateDoc(doc(db,COL,me.id),{["skor."+m]:sc});toast("Nilai Bab "+e.detail.bab+" tersimpan: "+sc)}catch(err){console.warn(err)}});
 // panel guru
 function kfRender(snap){const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.kelas+a.nama).localeCompare(b.kelas+b.nama));
- $("kf-list").innerHTML=rows.length?`<table class="ak-tbl"><tr><th>Siswa</th>${[1,2,3].map(i=>"<th>Bab "+i+"</th>").join("")}<th>Progres</th><th></th></tr>`+rows.map(a=>`<tr><td><b>${esc(a.nama)}</b><br><small>${esc(a.kelas)} • @${esc(a.id)}</small></td>`+M.map(m=>{const sc=(a.skor||{})[m],k=!!(a.konfirmasi||{})[m];return`<td>${sc==null?"–":sc}<br><button type="button" data-kf="${m}|${a.id}|${k?1:0}" class="rounded-lg px-2 py-1 text-xs font-bold ${k?"bg-emerald-600 text-white":"bg-violet-100 text-violet-800"}">${k?"✔ Terkonfirmasi":"Konfirmasi"}</button></td>`}).join("")+`<td><b>${prog(a)}%</b></td><td><button type="button" data-rs="${a.id}" class="text-xs text-rose-600 font-bold">Reset sandi</button></td></tr>`).join("")+"</table>":"Belum ada akun siswa."}
-document.querySelector('[data-teacher-tab="konfirmasi-siswa"]').addEventListener("click",()=>{if(kfOn)return;kfOn=true;onSnapshot(collection(db,COL),kfRender,e=>{$("kf-list").textContent="Gagal memuat: "+e.message})});
+ $("kf-list").innerHTML=rows.length?`<table class="ak-tbl"><tr><th>Siswa</th>${[1,2,3].map(i=>"<th>Bab "+i+"</th>").join("")}<th>Progres</th><th></th></tr>`+rows.map(a=>`<tr><td><b>${esc(a.nama)}</b><br><small>${esc(a.kelas)} • @${esc(a.id)}</small></td>`+M.map(m=>{const sc=(a.skor||{})[m],k=!!(a.konfirmasi||{})[m];return`<td>${sc==null?"–":sc}<br><button type="button" data-kf="${m}|${a.id}|${k?1:0}" ${!k&&!(sc>=70)?'disabled title="Nilai belum mencapai 70"':''} class="rounded-lg px-2 py-1 text-xs font-bold ${k?"bg-emerald-600 text-white":"bg-violet-100 text-violet-800"}">${k?"✔ Terkonfirmasi":"Konfirmasi"}</button></td>`}).join("")+`<td><b>${prog(a)}%</b></td><td><button type="button" data-rs="${a.id}" class="text-xs text-rose-600 font-bold">Reset sandi</button></td></tr>`).join("")+"</table>":"<div class=\"t-empty\">Belum ada akun siswa.</div>";const pend=rows.reduce((n,a)=>n+M.filter(m=>((a.skor||{})[m]||0)>=70&&!(a.konfirmasi||{})[m]).length,0);window.dispatchEvent(new CustomEvent("kf-stats",{detail:{akun:rows.length,pending:pend}}))}
+const startKf=()=>{if(kfOn)return;kfOn=true;onSnapshot(collection(db,COL),kfRender,e=>{$("kf-list").textContent="Gagal memuat: "+e.message})};
+document.querySelector('[data-teacher-tab="konfirmasi-siswa"]').addEventListener("click",startKf);
+window.addEventListener("guru-aktif",startKf);
 $("kf-list").addEventListener("click",async e=>{const k=e.target.closest("[data-kf]"),r=e.target.closest("[data-rs]");try{if(k){const[m,id,v]=k.dataset.kf.split("|");await updateDoc(doc(db,COL,id),{["konfirmasi."+m]:v!=="1"})}
  else if(r&&confirm("Reset kata sandi akun ini menjadi sama dengan username?"))await updateDoc(doc(db,COL,r.dataset.rs),{passHash:await sha(r.dataset.rs+"|"+r.dataset.rs)})}catch(err){alert("Gagal: "+err.message)}});
 const sv=localStorage.getItem(KEY);if(sv)start(sv);gate();
@@ -3865,53 +3963,173 @@ const sv=localStorage.getItem(KEY);if(sv)start(sv);gate();
   });
 })();
 
-
-/* ===== (4) HEADER MENEMPEL, BANNER & STEPPER BAB 1, 2, 4 ===== */
+/* ===== (5) UI TERPADU: sinkronisasi mode, navigasi, statistik guru, identitas Bab 3 ===== */
 (function () {
-  "use strict";
-  const hdr = document.getElementById("app-header");
-  if (hdr) {
-    const setH = () => document.documentElement.style.setProperty("--hdr-h", hdr.offsetHeight + "px");
-    let compact = false;
-    const onScroll = () => {
-      const was = compact;
-      if (!compact && window.scrollY > 80) compact = true;
-      else if (compact && window.scrollY < 20) compact = false;
-      document.body.classList.toggle("hdr-compact", compact);
-      if (was !== compact || !hdr.dataset.ready) { hdr.dataset.ready = "1"; setTimeout(setH, 280); }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", setH);
-    if (window.ResizeObserver) new ResizeObserver(setH).observe(hdr);
-    setH(); onScroll();
+  const $ = (id) => document.getElementById(id);
+  const body = document.body;
+  const teacher = $("teacher-mode");
+  const icons = () => { try { window.lucide && lucide.createIcons(); } catch (e) {} };
+  icons();
+  window.addEventListener("load", icons);
+
+  /* --- Mode siswa/guru: satu sumber kebenaran (body[data-mode]) --- */
+  let lastMode = null;
+  function syncMode() {
+    const isT = teacher.classList.contains("active");
+    const mode = isT ? "teacher" : "student";
+    body.dataset.mode = mode;
+    $("student-mode-button").setAttribute("aria-pressed", String(!isT));
+    $("teacher-mode-button").setAttribute("aria-pressed", String(isT));
+    document.title = isT ? "Panel Guru • Informatika 9" : "Media Pembelajaran Informatika Kelas 9";
+    if (lastMode && lastMode !== mode) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (isT) window.dispatchEvent(new Event("guru-aktif"));
+    lastMode = mode;
+  }
+  new MutationObserver(syncMode).observe(teacher, { attributes: true, attributeFilter: ["class"] });
+  syncMode();
+  $("t-exit").addEventListener("click", () => $("student-mode-button").click());
+
+  /* --- Navigasi bab: tandai aktif, gulir tab ke tengah, kembali ke awal materi --- */
+  const appbarH = () => ($("chapter-bar") ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--appbar-h")) || 64 : 64);
+  function markActive() {
+    document.querySelectorAll(".chapter-nav .module-button").forEach((b) => {
+      const on = b.classList.contains("active");
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    document.querySelectorAll(".t-nav .teacher-tab").forEach((b) => {
+      if (b.classList.contains("active")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const mb = e.target.closest(".module-button");
+    if (mb) {
+      setTimeout(() => {
+        markActive();
+        mb.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+        const view = $(mb.dataset.module), bar = $("chapter-bar");
+        if (view && bar && bar.getBoundingClientRect().top <= appbarH() + 2) {
+          window.scrollTo({ top: view.getBoundingClientRect().top + window.scrollY - appbarH() - bar.offsetHeight - 8, behavior: "smooth" });
+        }
+        if (mb.dataset.module === "module3") prefillBab3();
+        icons();
+      }, 0);
+    }
+    if (e.target.closest(".teacher-tab")) setTimeout(markActive, 0);
+  });
+  markActive();
+
+  /* --- Statistik panel guru (dibaca dari daftar yang dirender listener Firestore) --- */
+  const MAP = { "rekap-absen-container": "t-stat-absen", "rekap-ulangan-container": "t-stat-tka", "rekap-tugas-container": "t-stat-tugas", "rekap-siswa-container": "t-stat-refleksi" };
+  function updCount(id) {
+    const c = $(id); if (!c) return;
+    const n = c.querySelectorAll(":scope > .t-row").length;
+    $(MAP[id]).textContent = n;
+    const b = document.querySelector('[data-count="' + id + '"]');
+    if (b) b.textContent = n || "";
+  }
+  Object.keys(MAP).forEach((id) => { const c = $(id); if (c) new MutationObserver(() => updCount(id)).observe(c, { childList: true }); });
+  window.addEventListener("kf-stats", (e) => {
+    $("t-stat-pending").textContent = e.detail.pending;
+    $("t-badge-kf").textContent = e.detail.pending || "";
+  });
+
+  /* --- Bab 3: identitas diisi dari akun agar siswa tidak mengisi dua kali --- */
+  function prefillBab3() {
+    const n = localStorage.getItem("student_name"), k = localStorage.getItem("student_class");
+    const a = $("inputStudentName"), b = $("inputPcNumber");
+    if (!a || !b) return;
+    if (n && !a.value) a.value = n;
+    if (k) b.placeholder = "Contoh: " + k + " / PC-05";
+  }
+  const form = $("studentForm");
+  if (form) form.addEventListener("submit", () => {
+    const n = localStorage.getItem("student_name"), k = localStorage.getItem("student_class");
+    if (!$("inputStudentName").value.trim() && n) $("inputStudentName").value = n;
+    if (!$("inputPcNumber").value.trim() && k) $("inputPcNumber").value = "Kelas " + k;
+  }, true);
+  const akNama = $("ak-nama");
+  if (akNama) new MutationObserver(prefillBab3).observe(akNama, { childList: true, characterData: true, subtree: true });
+
+  /* --- Tombol Esc menutup dialog --- */
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const akun = $("akun-modal"); if (akun && !akun.hidden) akun.hidden = true;
+    const acc = $("access-overlay"); if (acc && !acc.classList.contains("hidden")) $("access-cancel").click();
+  });
+})();
+
+/* ===== (6) PWA: pasang aplikasi, service worker, halaman Diskusi ===== */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const icons = () => { try { window.lucide && lucide.createIcons(); } catch (e) {} };
+
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
 
-  document.querySelectorAll(".bab-banner").forEach((banner) => {
-    const mod = banner.closest(".module-view");
-    const btns = [...mod.querySelectorAll(".bab-stepper .subchapter-button")];
-    if (!btns.length) return;
+  let deferred = null;
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ua = navigator.userAgent;
+  const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/i.test(ua);
+  const appUrl = () => location.href.split("#")[0].split("?")[0];
 
-    const footer = document.createElement("div");
-    footer.className = "bab-footer no-print";
-    footer.innerHTML = '<button type="button" class="bab-prev">← Sebelumnya</button><button type="button" class="bab-next primary">Berikutnya →</button>';
-    mod.appendChild(footer);
-    const prev = footer.querySelector(".bab-prev"), next = footer.querySelector(".bab-next");
+  function refreshInstallUI() {
+    const done = standalone();
+    $("btn-install").hidden = done;
+    document.querySelectorAll("[data-install]").forEach((b) => { b.hidden = done; });
+    $("install-banner").hidden = done || localStorage.getItem("pwa_banner_off") === "1";
+  }
 
-    const idx = () => Math.max(0, btns.findIndex((b) => b.classList.contains("active")));
-    const refresh = () => {
-      const i = idx();
-      btns[i].classList.add("visited");
-      const done = btns.filter((b) => b.classList.contains("visited")).length;
-      const pct = Math.round((done / btns.length) * 100);
-      banner.querySelector(".bab-progress-text").textContent = pct + "%";
-      banner.querySelector(".bab-progress-fill").style.width = pct + "%";
-      prev.disabled = i === 0; next.disabled = i === btns.length - 1;
-      const nm = (localStorage.getItem("student_name") || "").trim();
-      banner.querySelector(".bab-student").textContent = nm || "Siswa Kelas IX";
-    };
-    btns.forEach((b) => b.addEventListener("click", () => setTimeout(refresh, 0)));
-    const go = (d) => { const t = btns[idx() + d]; if (t) { t.click(); banner.scrollIntoView({ behavior: "smooth", block: "start" }); } };
-    prev.onclick = () => go(-1); next.onclick = () => go(1);
-    refresh(); setInterval(refresh, 2000);
+  function openInstallModal() {
+    const steps = isIOS
+      ? ["Buka tautan ini di <b>Safari</b> (bukan di dalam WhatsApp).", "Ketuk ikon <b>Bagikan</b> (kotak dengan panah ke atas) di bagian bawah layar.", "Gulir lalu pilih <b>Tambahkan ke Layar Utama</b>.", "Ketuk <b>Tambah</b>. Ikon Jelajah Biner muncul di layar utama."]
+      : isAndroid
+        ? ["Buka tautan ini di <b>Chrome</b>. Jika terbuka di dalam WhatsApp, ketuk menu ⋮ lalu <b>Buka di Chrome</b>.", "Ketuk menu <b>⋮</b> di pojok kanan atas.", "Pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>.", "Ketuk <b>Pasang</b>. Ikon Jelajah Biner muncul di layar utama."]
+        : ["Gunakan <b>Google Chrome</b> atau <b>Microsoft Edge</b>.", "Klik ikon <b>Pasang</b> (monitor dengan panah) di ujung kanan bilah alamat, atau menu <b>⋮ → Pasang Jelajah Biner</b>.", "Klik <b>Pasang</b>. Aplikasi terbuka di jendela sendiri dan tersedia di menu Start/Launchpad."];
+    $("inst-steps").innerHTML = steps.map((t) => `<li>${t}</li>`).join("");
+    $("inst-note").textContent = /^https:$|^http:$/.test(location.protocol) && (location.protocol === "https:" || location.hostname === "localhost")
+      ? "Setelah terpasang, kamu bisa membuka Jelajah Biner langsung dari ikon, tanpa mencari tautan lagi."
+      : "Catatan: pemasangan hanya berfungsi bila aplikasi dibuka lewat alamat https.";
+    $("inst-share").hidden = !navigator.share;
+    $("install-modal").hidden = false;
+    icons();
+  }
+
+  async function askInstall() {
+    if (deferred) {
+      deferred.prompt();
+      try { await deferred.userChoice; } catch (e) {}
+      deferred = null;
+      refreshInstallUI();
+    } else {
+      openInstallModal();
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; refreshInstallUI(); });
+  window.addEventListener("appinstalled", () => { deferred = null; refreshInstallUI(); });
+  matchMedia("(display-mode: standalone)").addEventListener?.("change", refreshInstallUI);
+
+  $("btn-install").addEventListener("click", askInstall);
+  document.querySelectorAll("[data-install]").forEach((b) => b.addEventListener("click", askInstall));
+  $("install-dismiss").addEventListener("click", () => { localStorage.setItem("pwa_banner_off", "1"); refreshInstallUI(); });
+  $("inst-close").addEventListener("click", () => { $("install-modal").hidden = true; });
+  $("install-modal").addEventListener("click", (e) => { if (e.target.id === "install-modal") $("install-modal").hidden = true; });
+  $("inst-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(appUrl()); $("inst-copy").lastChild.textContent = " Tersalin ✓"; }
+    catch (e) { window.prompt("Salin tautan aplikasi:", appUrl()); }
+  });
+  $("inst-share").addEventListener("click", () => navigator.share({ title: "Jelajah Biner — Belajar Informatika", text: "Aplikasi belajar Informatika Kelas 9 SMPN 1 Baubau", url: appUrl() }).catch(() => {}));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("install-modal").hidden = true; });
+  refreshInstallUI();
+
+  /* Materi guru hanya relevan di halaman Bab; di Diskusi/Tugas/TKA disembunyikan agar halaman fokus */
+  document.addEventListener("click", (e) => {
+    const mb = e.target.closest(".module-button");
+    if (!mb) return;
+    const ex = $("extra-materials");
+    if (ex) ex.hidden = !/^module[1-4]$/.test(mb.dataset.module);
+    if (mb.dataset.module === "module-forum" && window.__forumMe) window.__forumMe();
   });
 })();
